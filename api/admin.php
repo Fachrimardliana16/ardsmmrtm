@@ -38,6 +38,8 @@ $path = preg_replace('#^/(?:api/)?v\d+(?=/|$)#', '', $path) ?: '';
 $path = '/' . trim($path, '/');
 // buang segmen nama berkas bila ada (mis. /admin.php/login)
 $path = preg_replace('#^/admin\.php#', '', $path) ?: '';
+// Bila dipanggil lewat index.php (tanpa rewrite), masih ada sisa /admin.
+$path = preg_replace('#^/admin(?=/|$)#', '', $path) ?: '';
 $path = '/' . trim($path, '/');
 
 try {

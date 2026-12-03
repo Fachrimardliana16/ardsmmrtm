@@ -253,6 +253,15 @@ if ($path === '' || $path === '/') {
 }
 $path = '/' . trim($path, '/');
 
+// ---------------------------------------------------------------
+// Delegasi: rute /admin/* ditangani admin.php (Tahap 2).
+// Ditaruh di sini supaya tetap bekerja walau .htaccess tidak aktif.
+// ---------------------------------------------------------------
+if (preg_match('#^/(?:api/)?v?\d*/?admin(/|$)#', $path) || $path === '/admin' || $path === '/admin/') {
+    require __DIR__ . '/admin.php';
+    exit;
+}
+
 try {
     // ---------- Health ----------
     if ($path === '/health' && $method === 'GET') {
