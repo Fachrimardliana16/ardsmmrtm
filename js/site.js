@@ -86,6 +86,9 @@
     /** Set text on every matching element. An empty string clears the text. */
     function setText(sel, value) {
         if (value == null) return;
+        // Jangan pernah menimpa teks dengan string kosong: lebih baik
+        // mempertahankan teks bawaan di HTML daripada membuat halaman bolong.
+        if (typeof value === 'string' && value.trim() === '') return;
         $$(sel).forEach((el) => { el.textContent = String(value); });
     }
 
@@ -98,6 +101,7 @@
     /** Scoped text setter for block headings and cards. */
     function setTextIn(root, sel, value) {
         if (value == null) return;
+        if (typeof value === 'string' && value.trim() === '') return;
         const el = root.querySelector(sel);
         if (el) el.textContent = String(value);
     }
