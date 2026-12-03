@@ -506,14 +506,33 @@ try {
             fail('Bagian pengaturan tidak dikenali.', 422);
         }
         $in = body();
-        if (!$in) {
+        if ($in === []) {
             fail('Tidak ada perubahan yang dikirim.', 422);
         }
         $current = all_settings();
-        $current[$section] = is_array($current[$section] ?? null)
-            ? array_replace_recursive($current[$section], $in)
-            : $in;
-        save_section($section, $current[$section]);
+        $existing = $current[$section] ?? null;
+
+        // array_replace_recursive tidak bisa mengosongkan array: nilai []
+        // diabaikan, sehingga menutup semua slide atau semua item blok
+        // tidak pernah tersimpan. Array di level teratas diganti utuh,
+        // objek tetap di-merge agar field lain tidak hilang.
+        if (!is_array($existing) || array_is_list($existing)) {
+            $merged = $in;
+        } else {
+            $merged = $existing;
+            foreach ($in as $key => $value) {
+                $isList = is_array($value) && array_is_list($value);
+                if ($isList || !is_array($value) || !isset($merged[$key]) || !is_array($merged[$key])) {
+                    $merged[$key] = $value;
+                } else {
+                    $merged[$key] = array_replace_recursive($merged[$key], $value);
+                }
+            }
+        }
+
+        $current[$section] = $merged;
+        save_section($section, $merged);
+        $current[$section] = $merged;
         log_event('info', $admin['email'], 'Ubah pengaturan', $section);
         ok(['message' => 'Pengaturan disimpan.', 'data' => all_settings()]);
     }
