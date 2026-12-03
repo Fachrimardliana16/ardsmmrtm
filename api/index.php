@@ -183,7 +183,9 @@ try {
         foreach ($stmt->fetchAll() as $r) {
             $out[$r['section']] = json_decode($r['payload'], true);
         }
-        header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
+        // Cache pendek: perubahan dari panel admin harus langsung terlihat.
+        // 60 detik terlalu lama saat operator menyunting konten.
+        header('Cache-Control: public, max-age=5, must-revalidate');
         ok(['data' => $out]);
     }
 
