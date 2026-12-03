@@ -18,7 +18,7 @@ VALUES
 -- Aman dijalankan ulang
 -- (baris di atas akan gagal jika ID sudah ada; hapus dulu bila perlu)
 
-INSERT INTO insights (id, slug, title, tag, date, read, image, lede, body, status, created_at)
+INSERT INTO insights (id, slug, title, tag, `date`, `read`, image, lede, body, status, created_at)
 VALUES
   ('ins-001', 'navigating-career-opportunities-in-global-shipping', 'Navigating career opportunities in global shipping', 'Career guide', '2026-09-24', '5 min read', 'https://images.unsplash.com/photo-1516214104703-d870798883c5?auto=format&fit=crop&q=80&w=1000', 'International shipping underpins world trade. Learn how deck and engine officers can move into tanker and LNG fleets for long-term growth.', '<h2>Where the demand sits today</h2>
 <p>The global fleet keeps growing faster than the pipeline of qualified officers, and that gap is most obvious in tanker, gas carrier, and offshore tonnage. Shipping companies that once hired almost exclusively from Europe and the Philippines now source heavily from Indonesia, India, and Eastern Europe. For an Indonesian officer with a clean record and current certificates, that means more choice of vessels, flags, and salary packages than at any point in the last decade.</p>

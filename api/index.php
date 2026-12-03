@@ -275,7 +275,7 @@ try {
 
     // ---------- Insights ----------
     if ($path === '/insights' && $method === 'GET') {
-        $stmt = db()->query("SELECT * FROM insights WHERE status = 'published' ORDER BY date DESC, id DESC");
+        $stmt = db()->query("SELECT * FROM insights WHERE status = 'published' ORDER BY `date` DESC, id DESC");
         $rows = array_map('format_insight', $stmt->fetchAll());
         ok(['count' => count($rows), 'data' => $rows]);
     }
@@ -559,7 +559,7 @@ function format_insight(array $r): array
         'title'      => $r['title'],
         'tag'        => $r['tag'] ?? '',
         'date'       => $r['date'] ?? null,
-        'read'       => $r['read'] ?? '',
+        'read'       => $r['read'] ?? '',   // kolom di-backtick di SQL
         'image'      => $r['image'] ?? '',
         'lede'       => $r['lede'] ?? '',
         'body'       => $r['body'] ?? '',
