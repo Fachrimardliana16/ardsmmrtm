@@ -2,44 +2,49 @@
 /**
  * Ardson Maritime — pembuat akun admin pertama.
  *
- * Jalankan SEKALI lewat CLI:
- *   php make-admin.php email@domain.com "Nama Admin"
+ * Jalankan SEKALI:
+ *   php make-admin.php admin@domain.com "Nama Admin" 'PasswordKuat123'
  *
- * Password dibaca dari input tersembunyi (tidak masuk riwayat shell)
- * atau dari environment AM_ADMIN_PASS.
- *
- * Setelah akun berhasil dibuat, HAPUS file ini:
- *   rm make-admin.php
+ * Password boleh dikirim sebagai argumen ke-3 (praktis di shared hosting
+ * yang tidak punya TTY interaktif), atau lewat environment AM_ADMIN_PASS.
+ * Setelah akun jadi, HAPUS file ini.
  */
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli') {
-    http_response_code(403);
-    exit("Hanya bisa dijalankan dari CLI.\n");
-}
+// Izinkan CLI maupun web — sebagian shared hosting menjalankan `php`
+// sebagai CGI sehingga PHP_SAPI bukan 'cli'.
+$isCli = PHP_SAPI === 'cli';
 
 require __DIR__ . '/lib.php';
 
-$email = $argv[1] ?? '';
-$name  = $argv[2] ?? 'Administrator';
+$email = $argv[1] ?? $_GET['email'] ?? '';
+$name  = $argv[2] ?? $_GET['name'] ?? 'Administrator';
+$pass  = $argv[3] ?? getenv('AM_ADMIN_PASS') ?: ($_GET['password'] ?? '');
 
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    exit("Pakai: php make-admin.php email@domain.com \"Nama Admin\"\n");
+if (!$isCli) {
+    header('Content-Type: text/plain; charset=utf-8');
 }
 
-$pass = getenv('AM_ADMIN_PASS') ?: '';
+if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    exit("Pakai: php make-admin.php email@domain.com \"Nama Admin\" 'PasswordKuat123'\n");
+}
+
 if ($pass === '') {
-    fwrite(STDOUT, 'Password untuk ' . $email . ': ');
-    // Baca tanpa echo bila terminal mendukung
-    $isTty = stream_isatty(STDIN);
-    if ($isTty) {
-        shell_exec('stty -echo 2>/dev/null');
+    if ($isCli) {
+        fwrite(STDOUT, 'Password untuk ' . $email . ': ');
+        $tty = @stream_isatty(STDIN);
+        if ($tty) {
+            shell_exec('stty -echo 2>/dev/null');
+        }
+        $pass = rtrim((string) fgets(STDIN), "\r\n");
+        if ($tty) {
+            shell_exec('stty echo 2>/dev/null');
+            fwrite(STDOUT, "\n");
+        }
     }
-    $pass = rtrim((string) fgets(STDIN), "\r\n");
-    if ($isTty) {
-        shell_exec('stty echo 2>/dev/null');
-        fwrite(STDOUT, "\n");
+    if ($pass === '') {
+        exit("Password kosong. Kirim sebagai argumen ke-3.\n");
     }
 }
 
@@ -49,7 +54,6 @@ if (strlen($pass) < 8) {
 
 $pdo = db();
 
-// Pastikan tabel admin ada
 $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
 foreach (['admin_users', 'admin_sessions', 'admin_roles'] as $t) {
     if (!in_array($t, $tables, true)) {
@@ -64,7 +68,6 @@ $existing = $chk->fetchColumn();
 if ($existing) {
     $pdo->prepare('UPDATE admin_users SET password_hash = ?, name = ?, status = ? WHERE id = ?')
         ->execute([password_hash($pass, PASSWORD_DEFAULT), $name, 'active', $existing]);
-    // Cabut semua sesi lama akun ini
     $pdo->prepare('DELETE FROM admin_sessions WHERE user_id = ?')->execute([$existing]);
     echo "Password akun '{$email}' direset. Semua sesi lama dicabut.\n";
 } else {
