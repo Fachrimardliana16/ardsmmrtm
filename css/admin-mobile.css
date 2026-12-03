@@ -1,0 +1,451 @@
+/* ============================================================
+   ADMIN PANEL — mobile layout
+   Dimuat setelah styles.css. Fokus:
+   - dashboard tidak memakan 4 layar sebelum data
+   - tabel lebar dibaca sebagai kartu bertumpuk di ponsel
+   - target sentuh >= 44px
+   - navigasi: posisi toggle terjangkau jempol
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. METRIK: 2 kolom di ponsel, bukan 1 kolom raksasa
+   ------------------------------------------------------------ */
+@media (max-width: 700px) {
+    .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+        margin-bottom: 1.35rem;
+    }
+    .metric-grid--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric {
+        padding: 0.8rem 0.85rem;
+        border-radius: 0.7rem;
+    }
+    .metric__label { font-size: 0.62rem; letter-spacing: 0.06em; }
+    .metric__value { font-size: 1.5rem; line-height: 1.15; margin: 0.15rem 0 0.1rem; }
+    .metric__hint { font-size: 0.68rem; line-height: 1.3; }
+
+    /* Metrik pertama (paling penting) melebar penuh */
+    .metric-grid > .metric:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .dashboard-grid { gap: 0.9rem; }
+}
+
+/* ------------------------------------------------------------
+   2. TABEL → KARTU BERTUMPUK DI PONSEL
+   Setiap baris jadi kartu; setiap sel diberi label dari
+   data-label yang dipasang oleh js/admin.js.
+   ------------------------------------------------------------ */
+@media (max-width: 780px) {
+    .table-wrap { overflow: visible; border: 0; background: transparent; }
+
+    .table-wrap table,
+    .table-wrap thead,
+    .table-wrap tbody,
+    .table-wrap th,
+    .table-wrap td,
+    .table-wrap tr {
+        display: block;
+        width: 100%;
+    }
+
+    /* Header tabel disembunyikan; label pindah ke tiap sel */
+    .table-wrap thead { display: none; }
+    .table-wrap table { border-collapse: separate; border-spacing: 0; }
+
+    .table-wrap tbody tr {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        padding: 0.85rem 0.9rem;
+        margin-bottom: 0.6rem;
+        box-shadow: 0 1px 2px rgba(6, 42, 68, 0.05);
+    }
+
+    .table-wrap tbody tr:hover { background: #fff; }
+
+    /* Label kecil di ATAS nilai: satu kolom penuh, jauh lebih mudah dipindai
+       daripada dua kolom sempit di layar 390px. */
+    .table-wrap td {
+        display: block;
+        padding: 0.45rem 0;
+        border: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+        font-size: 0.88rem;
+        line-height: 1.45;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .table-wrap td:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+    .table-wrap td:first-child { padding-top: 0; }
+
+    /* Label kolom dari atribut data-label */
+    .table-wrap td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.62rem;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #5b7285;
+        margin-bottom: 0.12rem;
+    }
+
+    /* Baris turunan (sub) menempel pada nilai induk, bukan jadi label liar */
+    .table-wrap td .sub {
+        display: block;
+        font-size: 0.78rem;
+        color: #5b7285;
+        margin-top: 0.1rem;
+    }
+    /* Nilai utama lebih tegas dari labelnya */
+    .table-wrap td:first-child strong { font-size: 0.98rem; }
+
+    .table-wrap td .sub { display: block; font-size: 0.76rem; color: #5b7285; }
+    .table-wrap td:first-child strong { white-space: normal; }
+
+    /* Aksi: tombol penuh lebar & >= 44px */
+    .table-wrap td .cell-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.35rem;
+    }
+    .table-wrap td .cell-actions .btn {
+        flex: 1 1 auto;
+        min-height: 44px;
+        min-width: 5.5rem;
+    }
+    /* Tombol destruktif: baris sendiri, gaya outline tipis (bukan blok merah
+       penuh) supaya tidak rawan salah tap. */
+    .table-wrap td .cell-actions .btn--danger {
+        flex: 0 0 auto;
+        margin-top: 0.4rem;
+        margin-left: auto;
+        min-width: 7rem;
+        border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+        background: transparent;
+        color: var(--danger);
+        border-radius: 0.5rem;
+    }
+    .table-wrap td .cell-actions .btn--danger:hover {
+        background: color-mix(in srgb, var(--danger) 8%, transparent);
+    }
+    .table-wrap td[data-label="Actions"]::before,
+    .table-wrap td[data-label="Status"]::before { align-self: center; }
+}
+
+/* ------------------------------------------------------------
+   3. TARGET SENTUH
+   ------------------------------------------------------------ */
+.admin-main .btn--sm,
+.admin-topbar .btn,
+.admin-menu-toggle,
+.admin-nav__link,
+.admin-main select,
+.admin-main input:not([type="hidden"]),
+.admin-main textarea {
+    min-height: 44px;
+}
+
+.admin-main .btn--sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+}
+
+/* ------------------------------------------------------------
+   4. TOPBAR & AKSI
+   ------------------------------------------------------------ */
+@media (max-width: 780px) {
+    .admin-topbar { gap: 0.5rem; }
+    .admin-topbar__actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .admin-topbar__actions .btn {
+        flex: 1 1 auto;
+        min-width: 8rem;
+    }
+    .admin-greeting { font-size: clamp(1.35rem, 6vw, 1.75rem); }
+    .admin-greeting__eyebrow { font-size: 0.64rem; }
+}
+
+/* Tombol aksi utama tetap terjangkau saat menggulir */
+@media (max-width: 780px) {
+    .admin-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--paper);
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        margin-top: -0.5rem;
+    }
+}
+
+/* ------------------------------------------------------------
+   5. NAVIGASI: toggle di kiri, indikator halaman aktif
+   ------------------------------------------------------------ */
+@media (max-width: 960px) {
+    .admin-sidebar {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            "toggle brand"
+            "nav nav";
+        gap: 0.65rem 0.75rem;
+    }
+    .admin-menu-toggle {
+        grid-area: toggle;
+        order: -1;
+        width: 44px;
+        height: 44px;
+        border-radius: 0.6rem;
+    }
+    .admin-sidebar__brand { grid-area: brand; }
+
+    /* Halaman aktif ditandai jelas saat menu tertutup */
+    .admin-sidebar__current {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.72);
+        margin-top: 0.1rem;
+    }
+    .admin-sidebar__current::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--sea-300, #93c9e8);
+    }
+    .admin-nav__link.is-active {
+        background: rgba(147, 201, 232, 0.16);
+        font-weight: 600;
+    }
+}
+@media (min-width: 961px) {
+    .admin-sidebar__current { display: none; }
+}
+
+/* ------------------------------------------------------------
+   6. MODAL FORM DI PONSEL
+   ------------------------------------------------------------ */
+@media (max-width: 640px) {
+    .modal__panel { border-radius: 0.9rem; }
+    .modal__form .btn[type="submit"],
+    .modal__form .btn--block { min-height: 46px; }
+}
+
+/* ------------------------------------------------------------
+   7. KARTU METRIK — keterbacaan & tinggi seragam
+   Terukur: label hanya 9.92px (terlalu kecil) dan tinggi kartu
+   tidak seragam saat label membungkus 2 baris.
+   ------------------------------------------------------------ */
+@media (max-width: 700px) {
+    .metric-grid {
+        grid-auto-rows: minmax(92px, auto);
+        align-items: stretch;
+    }
+    .metric {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 92px;
+    }
+    .metric__label {
+        font-size: 0.7rem;        /* 11.2px, masih ringkas tapi terbaca */
+        line-height: 1.25;
+        letter-spacing: 0.05em;
+        min-height: 0;
+    }
+    .metric__value {
+        font-size: 1.7rem;        /* nilai tetap dominan */
+        font-weight: 650;
+        line-height: 1.1;
+        margin: 0.2rem 0 0.15rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .metric__hint {
+        font-size: 0.7rem;
+        line-height: 1.3;
+    }
+
+    /* Sapaan & header dipadatkan supaya data tampil lebih awal */
+    .admin-greeting {
+        font-size: 1.45rem;
+        line-height: 1.2;
+    }
+    .admin-greeting__eyebrow {
+        font-size: 0.62rem;
+        letter-spacing: 0.12em;
+        margin-bottom: 0.25rem;
+    }
+    .admin-topbar { padding-bottom: 0.35rem; }
+    .admin-main { padding-top: 0.85rem; }
+}
+
+/* Kontras label pada kartu metrik putih */
+.metric:not(.metric--accent) .metric__label { color: #5b7285; }
+.metric:not(.metric--accent) .metric__hint { color: #62798c; }
+.metric--accent .metric__label { color: rgba(233, 242, 249, 0.9); }
+.metric--accent .metric__hint { color: rgba(233, 242, 249, 0.82); }
+
+/* Tombol submit form admin (bukan .btn--sm) juga harus >= 44px */
+.admin-main form .btn,
+.admin-main .btn--primary,
+.admin-main .btn--soft,
+.admin-main .btn--ghost {
+    min-height: 44px;
+}
+.admin-main .btn:not(.btn--sm) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Toggle menu di sidebar: selalu di atas, jangan tertutup brand */
+.admin-menu-toggle { z-index: 2; }
+.admin-sidebar__brand { z-index: 1; }
+
+/* ------------------------------------------------------------
+   8. PENYEMPURNAAN AKHIR — tombol aksi & kartu ringkas
+   ------------------------------------------------------------ */
+
+/* Tombol aksi topbar ditumpuk penuh di layar sempit (jempol 1 tangan) */
+@media (max-width: 480px) {
+    .admin-topbar__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .admin-topbar__actions .btn {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+}
+
+/* Label metrik panjang dipendekkan tampilannya, bukan teksnya */
+@media (max-width: 700px) {
+    .metric__label {
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        /* dua baris maksimum, selebihnya dipotong rapi */
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .metric__hint { font-size: 0.66rem; }
+}
+
+/* Baris aktivitas: nama panjang tidak menabrak ID */
+@media (max-width: 780px) {
+    .mini-item,
+    .activity-item,
+    .admin-list__row,
+    [class*="recent"] li,
+    [class*="activity"] li {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+    }
+    .mini-item__meta,
+    .activity-item__meta,
+    [class*="__meta"] {
+        white-space: normal;
+        text-align: left;
+        flex: 1 1 100%;
+    }
+}
+
+/* Jarak header -> konten */
+@media (max-width: 780px) {
+    .admin-topbar { margin-bottom: 0.9rem; }
+    .admin-greeting { margin-top: 0.15rem; }
+}
+
+/* Kartu "System health" / grid 3 kolom sempit di ponsel -> 2 kolom */
+@media (max-width: 700px) {
+    .metric-grid--compact,
+    .health-grid,
+    .stat-grid,
+    .system-grid,
+    .dashboard-grid--3,
+    .metric-grid--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    /* Anak pertama tidak dipaksa selebar penuh di grid ringkas */
+    .metric-grid--compact > .metric:first-child,
+    .health-grid > *:first-child,
+    .stat-grid > *:first-child {
+        grid-column: auto;
+    }
+    .health-grid .metric__label,
+    .stat-grid .metric__label,
+    .metric-grid--compact .metric__label {
+        font-size: 0.64rem;
+        -webkit-line-clamp: 2;
+    }
+}
+
+@media (max-width: 420px) {
+    .health-grid,
+    .stat-grid,
+    .system-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+/* ------------------------------------------------------------
+   9. TOOLBAR FILTER & HEADER — ringkas agar konten muncul cepat
+   ------------------------------------------------------------ */
+@media (max-width: 780px) {
+    /* Filter jadi satu baris chip yang bisa digeser, bukan tumpuk vertikal */
+    .toolbar-select,
+    .admin-main select.field {
+        min-height: 44px;
+    }
+    .table-toolbar,
+    .admin-toolbar,
+    [class*="toolbar"] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    [class*="toolbar"] select,
+    [class*="toolbar"] input[type="search"] {
+        flex: 1 1 8rem;
+        min-width: 0;
+    }
+
+    /* Deskripsi header disembunyikan di ponsel: judul + aksi sudah cukup */
+    .admin-topbar p { display: none; }
+    .admin-topbar h1 { font-size: 1.55rem; }
+    .admin-main { padding-top: 0.75rem; }
+}
+
+/* Label kolom kartu: kontras dinaikkan supaya lolos AA */
+@media (max-width: 780px) {
+    .table-wrap td[data-label]::before { color: #4f6779; }
+    .table-wrap td .sub { color: #4f6779; }
+}
+
+/* Nilai utama vs turunan: beda jelas */
+@media (max-width: 780px) {
+    .table-wrap td[data-label="Position"] .sub,
+    .table-wrap td:first-child .sub {
+        text-transform: capitalize;
+        letter-spacing: 0.02em;
+        color: #62798c;
+    }
+}
