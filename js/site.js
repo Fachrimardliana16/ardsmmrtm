@@ -33,11 +33,16 @@
 
     /** Objek dengan field yang kosong diisi dari fallback. */
     function withFallback(data, fb) {
-        if (!fb) return data;
-        const out = Object.assign({}, data);
+        if (!fb) return data || {};
+        const out = Object.assign({}, data || {});
         Object.keys(fb).forEach((k) => {
-            const v = pick(data ? data[k] : null);
-            if (v === '') out[k] = fb[k];
+            const raw = data ? data[k] : undefined;
+            const v = pick(raw);
+            // Kosong = tidak ada, string kosong/spasi, atau array kosong.
+            const isEmpty = (v === '')
+                || (typeof raw === 'string' && raw.trim() === '')
+                || (Array.isArray(raw) && raw.length === 0);
+            if (isEmpty) out[k] = fb[k];
         });
         return out;
     }
@@ -735,16 +740,18 @@
     }
 
     /* About section: teks + fakta dari settings.site, fallback "To be confirmed" */
-    function applyAbout(site, blocks) {
+    function applyAbout(siteInput, blocksInput) {
         const fb = FB.about || {};
-        const s2 = site || {};
+        const s2 = siteInput || {};
+        const aboutBlock = (blocksInput && blocksInput.about) || {};
+        const fbTitle = pick(aboutBlock.title, fb.title);
         const setText = (sel, val) => {
             const el = $(sel);
             if (el && val) el.textContent = val;
         };
-        setText('[data-about-eyebrow]', fb.eyebrow);
-        setText('[data-about-title]', fb.title);
-        setText('[data-about-lede]', fb.lede);
+        setText('[data-about-eyebrow]', pick(aboutBlock.eyebrow, fb.eyebrow));
+        setText('[data-about-title]', fbTitle);
+        setText('[data-about-lede]', pick(aboutBlock.lede, fb.lede));
 
         const items = $$('.about-facts li');
         const facts = [
