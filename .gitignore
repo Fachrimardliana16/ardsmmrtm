@@ -9,3 +9,8 @@ server/uploads/cv/
 
 # Runtime artefacts from the local preview tunnel (logs, PIDs, tunnel URL)
 tools/out/
+# API: file konfigurasi berisi kredensial DB
+api/config.php
+
+# CV pelamar (data pribadi) — jangan masuk repo
+api/uploads/
