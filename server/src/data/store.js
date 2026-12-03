@@ -8,12 +8,14 @@
  * responses and the frontend (js/app.js, js/admin.js).
  */
 
+const { departmentOfRank } = require('./catalog');
+
 const SEED_JOBS = [
     {
         id: 'AM-JOB-1001',
         title: 'Master / Captain',
         category: 'deck',
-        vessel_type: 'Container',
+        vessel_type: 'Container Vessel',
         vessel_name: 'MV Pacific Line',
         principal: 'Pacific Shipping Ltd.',
         flag_state: 'Singapore',
@@ -29,7 +31,7 @@ const SEED_JOBS = [
         id: 'AM-JOB-1002',
         title: 'Chief Engineer',
         category: 'engine',
-        vessel_type: 'Tanker',
+        vessel_type: 'Oil / Product Tanker',
         vessel_name: 'MV Horizon',
         principal: 'Horizon Tankers S.A.',
         flag_state: 'Greece',
@@ -45,7 +47,7 @@ const SEED_JOBS = [
         id: 'AM-JOB-1003',
         title: 'Able Seaman (AB)',
         category: 'deck',
-        vessel_type: 'Bulk',
+        vessel_type: 'Bulk Carrier',
         vessel_name: 'MV Global Fleet',
         principal: 'Global Maritime Fleet',
         flag_state: 'Japan',
@@ -59,14 +61,14 @@ const SEED_JOBS = [
     },
     {
         id: 'AM-JOB-1004',
-        title: 'Chief Cook',
-        category: 'hotel',
-        vessel_type: 'Cruise',
+        title: 'Fourth Officer',
+        category: 'deck',
+        vessel_type: 'Passenger / Cruise Ship',
         vessel_name: 'MV Royal Ocean',
         principal: 'Royal Ocean Cruises',
         flag_state: 'USA',
-        salary_min: 2400,
-        salary_max: 2800,
+        salary_min: 3400,
+        salary_max: 3800,
         salary_currency: 'USD',
         contract_duration: '5 months',
         joining_date: '2026-12-20',
@@ -75,9 +77,9 @@ const SEED_JOBS = [
     },
     {
         id: 'AM-JOB-1005',
-        title: '2nd Engineer',
+        title: 'Second Engineer',
         category: 'engine',
-        vessel_type: 'Offshore',
+        vessel_type: 'Offshore Vessel',
         vessel_name: 'MV Trident',
         principal: 'Trident Offshore Services',
         flag_state: 'UAE',
@@ -91,9 +93,9 @@ const SEED_JOBS = [
     },
     {
         id: 'AM-JOB-1006',
-        title: '2nd Officer',
+        title: 'Second Officer',
         category: 'deck',
-        vessel_type: 'LNG',
+        vessel_type: 'LNG / LPG Carrier',
         vessel_name: 'MV Trans-Global',
         principal: 'Trans-Global Shipping',
         flag_state: 'United Kingdom',
@@ -115,8 +117,9 @@ const SEED_SEAFARERS = [
         email: 'budi.santoso@maritime.id',
         phone: '+6281234567890',
         applied_rank: 'Master / Captain',
-        vessel_experience: 'Container',
-        certifications: ['BST', 'Passport & Seaman Book', 'MCU Medical'],
+        department: 'deck',
+        vessel_experience: 'Container Vessel',
+        certifications: ['BST (Basic Safety Training)', "Passport", "Seaman's Book", 'Medical Certificate (Fit for Sea Service)'],
         cv_file: null,
         status: 'verified',
         created_at: '2026-10-28T09:00:00Z'
@@ -128,8 +131,9 @@ const SEED_SEAFARERS = [
         email: 'agus.wijaya@outlook.com',
         phone: '+6281398765432',
         applied_rank: 'Chief Engineer',
-        vessel_experience: 'Oil Tanker',
-        certifications: ['BST', 'Passport & Seaman Book', 'Advanced Tanker CoP', 'MCU Medical'],
+        department: 'engine',
+        vessel_experience: 'Oil / Product Tanker',
+        certifications: ['BST (Basic Safety Training)', "Passport", "Seaman's Book", 'Medical Certificate (Fit for Sea Service)'],
         cv_file: null,
         status: 'screening',
         created_at: '2026-10-29T11:20:00Z'
@@ -140,9 +144,10 @@ const SEED_SEAFARERS = [
         name: 'Rahmat Hidayat',
         email: 'rahmat.h@seaman.id',
         phone: '+6282112345678',
-        applied_rank: 'Able Seaman (AB) / Bosun',
+        applied_rank: 'Able Seaman (AB)',
+        department: 'deck',
         vessel_experience: 'Bulk Carrier',
-        certifications: ['BST', 'Passport & Seaman Book'],
+        certifications: ['BST (Basic Safety Training)', "Passport", "Seaman's Book"],
         cv_file: null,
         status: 'new',
         created_at: '2026-11-01T14:45:00Z'
@@ -153,9 +158,10 @@ const SEED_SEAFARERS = [
         name: 'Dedi Kurniawan',
         email: 'dedi.kurnia@gmail.com',
         phone: '+6285712344321',
-        applied_rank: 'Chief Cook / Steward',
-        vessel_experience: 'Cruise',
-        certifications: ['BST', 'Passport & Seaman Book', 'MCU Medical'],
+        applied_rank: 'Oiler',
+        department: 'engine',
+        vessel_experience: 'Passenger / Cruise Ship',
+        certifications: ['BST (Basic Safety Training)', "Passport", "Seaman's Book", 'Medical Certificate (Fit for Sea Service)'],
         cv_file: null,
         status: 'proposed',
         created_at: '2026-11-03T16:10:00Z'
@@ -168,7 +174,7 @@ const SEED_REQUESTS = [
         reference: 'AMR-2026-00981',
         company_name: 'Pacific Shipping Ltd.',
         email: 'crewing@pacificship.sg',
-        vessel_type: 'Container',
+        vessel_type: 'Container Vessel',
         joining_date: '2026-12-05',
         required_ranks: '1 Master, 1 Chief Engineer, 2 AB. Port: Singapore.',
         contract_duration: '4 months',
@@ -181,7 +187,7 @@ const SEED_REQUESTS = [
         reference: 'AMR-2026-00982',
         company_name: 'Horizon Tankers S.A.',
         email: 'crewing@horizontankers.gr',
-        vessel_type: 'Tanker',
+        vessel_type: 'Oil / Product Tanker',
         joining_date: '2026-12-12',
         required_ranks: '1 Chief Engineer (MAN ME-C experience), 1 2nd Engineer.',
         contract_duration: '3 months',
@@ -250,7 +256,7 @@ const DEFAULT_SETTINGS = {
                 poster: '',
                 duration: 7000,
                 eyebrow: 'Indonesian Maritime Manning Agency',
-                title: 'Verified seafarers,',
+                title: 'Verified seafarer',
                 title_accent: "ready for the world's fleets",
                 lede: 'Ardson Maritime connects Indonesian officers and ratings with international shipowners. Every candidate is screened against STCW 2010 requirements, with certificates, sea service, and medical fitness verified before embarkation.',
                 badge_title: 'MLC 2006 compliant',
@@ -259,7 +265,7 @@ const DEFAULT_SETTINGS = {
             {
                 id: 'slide-002',
                 type: 'image',
-                image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=85&w=2400',
+                image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=85&w=2400',
                 video: '',
                 video_fallback: '',
                 poster: '',
@@ -274,7 +280,7 @@ const DEFAULT_SETTINGS = {
             {
                 id: 'slide-003',
                 type: 'image',
-                image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&q=85&w=2400',
+                image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=85&w=2400',
                 video: '',
                 video_fallback: '',
                 poster: '',
@@ -293,7 +299,7 @@ const DEFAULT_SETTINGS = {
         show_dots: true,
         show_arrows: true,
         eyebrow: 'Indonesian Maritime Manning Agency',
-        title: 'Verified seafarers,',
+        title: 'Verified seafarer',
         title_accent: "ready for the world's fleets",
         lede: 'Ardson Maritime connects Indonesian officers and ratings with international shipowners. Every candidate is screened against STCW 2010 requirements, with certificates, sea service, and medical fitness verified before embarkation.',
         secondary_label: 'Submit crew requirement',
@@ -327,7 +333,7 @@ const DEFAULT_SETTINGS = {
                         'Free application, no recruitment fees',
                         'Documentation and visa assistance to joining'
                     ],
-                    primary_label: 'Register as seafarer',
+                    primary_label: 'Apply as Seafarer',
                     secondary_label: 'How registration works',
                     secondary_href: 'seafarers.html'
                 },
@@ -376,7 +382,7 @@ const DEFAULT_SETTINGS = {
             items: [
                 { title: 'Do you charge seafarers a fee?', text: 'No. Placement is paid by the principal. Under MLC 2006, no manning agency may charge a seafarer for recruitment or placement.' },
                 { title: 'How long does registration take?', text: 'The form takes about five minutes. Document verification is usually completed within two working days.' },
-                { title: 'Which ranks do you place?', text: 'Deck, engine, and hotel ranks from ratings to master and chief engineer, across container, tanker, gas, bulk, offshore, and cruise tonnage.' },
+                { title: 'Which ranks do you place?', text: 'Two departments only: Deck Department (Master / Captain down to Deck Rating) and Engine Department (Chief Engineer down to Engine Rating), across container, bulk, general cargo, tanker, gas, offshore, tug, supply, passenger, ferry, yacht, and fishing tonnage.' },
                 { title: 'How fast can a crew request be answered?', text: 'A first shortlist is typically returned within one working day of receiving a complete specification.' }
             ]
         },
@@ -716,14 +722,18 @@ module.exports = {
 
     /* ---------------- Seafarers ---------------- */
     createSeafarer: (data) => {
+        const appliedRank = data.applied_rank;
         const record = {
             id: nextId('srf'),
             reference: nextRef('AM'),
             name: data.name,
             email: data.email,
             phone: data.phone,
-            applied_rank: data.applied_rank,
-            vessel_experience: data.vessel_experience || 'Other',
+            applied_rank: appliedRank,
+            // Department diturunkan dari rank supaya konsisten dengan
+            // katalog dua departemen (Deck / Engine), tidak diisi bebas.
+            department: departmentOfRank(appliedRank) || data.department || '',
+            vessel_experience: data.vessel_experience || 'No Experience',
             certifications: Array.isArray(data.certifications)
                 ? data.certifications
                 : (typeof data.certifications === 'string' ? JSON.parse(data.certifications) : []),
