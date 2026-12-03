@@ -3,24 +3,25 @@
 # Letakkan file ini di: public_html/beta/api/.htaccess
 # ---------------------------------------------------------------
 
-# Semua permintaan diteruskan ke index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Jangan ganggu berkas yang benar-benar ada (kecuali index.php)
+    # Endpoint admin punya front controller sendiri
+    RewriteRule ^admin/v[0-9]+/(.*)$ admin.php [QSA,L]
+    RewriteRule ^admin/(.*)$ admin.php [QSA,L]
+
+    # Sisanya ke API publik
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteCond %{REQUEST_URI} !/index\.php$
     RewriteRule ^ - [L]
 
-    # Jangan ganggu direktori yang ada
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Sisanya ke front controller
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
-# Jangan pernah menyajikan berkas konfigurasi atau SQL
+# Jangan pernah menyajikan berkas konfigurasi, pustaka, atau SQL
 <FilesMatch "\.(php\.example|sql|sqlite|md|log|ini)$">
     Require all denied
 </FilesMatch>
@@ -33,5 +34,20 @@
     Require all denied
 </Files>
 
-# Cegah listing direktori
+<Files "lib.php">
+    Require all denied
+</Files>
+
+<Files "make-admin.php">
+    Require all denied
+</Files>
+
+<Files "import.php">
+    Require all denied
+</Files>
+
+<Files "diag.php">
+    Require all denied
+</Files>
+
 Options -Indexes
