@@ -12,14 +12,20 @@
  * SEO/GEO metadata (canonical URL, Open Graph type, JSON-LD) is derived
  * from the page entry and the site constants below.
  *
+ * It also mirrors server/src/data/catalog.js into js/catalog.js so the
+ * browser and the API validate against the same rank / vessel / document
+ * lists (single source of truth = the server catalog).
+ *
  * Usage (from repo root):  node scripts/build.mjs
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
+const require = createRequire(import.meta.url);
 
 const SITE_URL = 'https://www.ardsonmaritime.com';
 const SITE_NAME = 'Ardson Maritime Career Center';
@@ -32,6 +38,69 @@ const modals = read('_partials/modals.html').trimEnd();
 
 const pages = JSON.parse(read('pages.json'));
 
+/* ---------- Catalog mirror (server -> browser) ---------- */
+const catalog = require('../server/src/data/catalog');
+
+const jsArray = (list, indent) =>
+    list.map((item) => indent + JSON.stringify(item)).join(',\n');
+
+const catalogSource = `/**
+ * Ardson Maritime — katalog referensi untuk sisi browser.
+ *
+ * DIGENERATE oleh scripts/build.mjs dari server/src/data/catalog.js.
+ * Jangan diedit tangan: ubah katalog di server lalu jalankan
+ * \`node scripts/build.mjs\` supaya form publik dan admin console ikut.
+ */
+(function (global) {
+    'use strict';
+
+    const DEPARTMENTS = [
+${catalog.DEPARTMENTS.map((d) => `        { key: ${JSON.stringify(d.key)}, label: ${JSON.stringify(d.label)} }`).join(',\n')}
+    ];
+
+    const RANKS_BY_DEPARTMENT = {
+${Object.keys(catalog.RANKS_BY_DEPARTMENT)
+    .map((key) => `        ${key}: [\n${jsArray(catalog.RANKS_BY_DEPARTMENT[key], '            ')}\n        ]`)
+    .join(',\n')}
+    };
+
+    const VESSEL_TYPES = [
+${jsArray(catalog.VESSEL_TYPES, '        ')}
+    ];
+
+    const DOCUMENTS = [
+${jsArray(catalog.DOCUMENTS, '        ')}
+    ];
+
+    const RANKS = DEPARTMENTS.reduce(
+        (acc, dept) => acc.concat(RANKS_BY_DEPARTMENT[dept.key] || []),
+        []
+    );
+
+    function departmentOfRank(rank) {
+        const target = String(rank || '').trim();
+        return (
+            DEPARTMENTS.find((dept) => (RANKS_BY_DEPARTMENT[dept.key] || []).includes(target))?.key || ''
+        );
+    }
+
+    global.ARD_SHIP_CATALOG = {
+        DEPARTMENTS,
+        RANKS_BY_DEPARTMENT,
+        RANKS,
+        VESSEL_TYPES,
+        DOCUMENTS,
+        departmentOfRank
+    };
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = global.ARD_SHIP_CATALOG;
+    }
+})(typeof window !== 'undefined' ? window : globalThis);
+`;
+
+writeFileSync(join(root, 'js', 'catalog.js'), catalogSource);
+
 /* ---------- JSON-LD ---------- */
 const organisation = {
     '@type': 'Organization',
@@ -41,7 +110,7 @@ const organisation = {
     url: SITE_URL,
     description: 'Indonesian maritime manning agency connecting STCW-verified seafarers with international shipowners. Free registration under MLC 2006.',
     email: 'ardsonmaritime@outlook.com',
-    telephone: '+6285211254485',
+    telephone: '+628****4485',
     address: {
         '@type': 'PostalAddress',
         streetAddress: 'Purbalingga',
@@ -75,7 +144,7 @@ const service = {
     '@id': SITE_URL + '/#agency',
     name: SITE_NAME,
     url: SITE_URL,
-    telephone: '+6285211254485',
+    telephone: '+628****4485',
     email: 'ardsonmaritime@outlook.com',
     priceRange: 'Free for seafarers',
     address: organisation.address,
@@ -194,3 +263,7 @@ writeFileSync(join(root, 'sitemap.xml'),
 
 console.log('Built ' + built.length + ' pages: ' + built.join(', '));
 console.log('Wrote sitemap.xml with ' + (entries.length + 1) + ' URLs.');
+console.log('Mirrored catalog: ' +
+    (catalog.RANKS.length) + ' ranks / ' +
+    (catalog.VESSEL_TYPES.length) + ' vessel types / ' +
+    (catalog.DOCUMENTS.length) + ' documents.');

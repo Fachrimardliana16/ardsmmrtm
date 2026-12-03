@@ -30,6 +30,7 @@ const {
     newsletterRules
 } = require('./src/middleware/rules');
 const { sendNotification } = require('./src/services/notifier');
+const { JOB_CATEGORIES } = require('./src/middleware/adminRules');
 const { scanFile: scanForVirus, STRICT: VIRUS_SCAN_STRICT } = require('./src/services/virusScan');
 const { encryptFile } = require('./src/services/cipher');
 const { hasValidSignature } = require('./src/services/fileSignature');
@@ -163,7 +164,7 @@ const fail = (res, message, status) => res.status(status || 400).json({ ok: fals
    ------------------------------------------------------------ */
 app.get('/api/v1/jobs', (req, res) => {
     const category = String(req.query.category || '').toLowerCase();
-    const valid = ['deck', 'engine', 'hotel'];
+    const valid = JOB_CATEGORIES;
     const data = valid.includes(category) ? store.listJobs(category) : store.listJobs();
     ok(res, { ok: true, count: data.length, data });
 });

@@ -1,14 +1,18 @@
 /**
  * Admin route rules — validation payloads for the management API.
  * Shape matches the declarative validator (see middleware/validate.js).
+ *
+ * Daftar rank / tipe kapal mengikuti katalog bersama (src/data/catalog.js):
+ * dua departemen saja (Deck & Engine) sesuai revisi client.
  */
 
-const JOB_CATEGORIES = ['deck', 'engine', 'hotel'];
+const { RANKS, VESSEL_TYPES, DEPARTMENTS } = require('../data/catalog');
+
+const JOB_CATEGORIES = DEPARTMENTS.map((dept) => dept.key);
 const JOB_STATUSES = ['open', 'closed', 'filled'];
-const VESSEL_TYPES = ['Container', 'Tanker', 'Bulk', 'LNG', 'Offshore', 'Cruise'];
 
 const jobRules = {
-    title: { label: 'Position title', required: true, minLength: 3, maxLength: 120 },
+    title: { label: 'Position title', required: true, enum: RANKS },
     category: { label: 'Department', required: true, enum: JOB_CATEGORIES },
     vessel_type: { label: 'Vessel type', required: true, enum: VESSEL_TYPES },
     principal: { label: 'Principal', required: true, minLength: 3, maxLength: 140 },
@@ -23,7 +27,7 @@ const jobRules = {
 };
 
 const jobPatchRules = {
-    title: { label: 'Position title', minLength: 3, maxLength: 120 },
+    title: { label: 'Position title', enum: RANKS },
     category: { label: 'Department', enum: JOB_CATEGORIES },
     vessel_type: { label: 'Vessel type', enum: VESSEL_TYPES },
     principal: { label: 'Principal', minLength: 3, maxLength: 140 },
@@ -55,6 +59,7 @@ module.exports = {
     loginRules,
     JOB_CATEGORIES,
     JOB_STATUSES,
+    RANKS,
     VESSEL_TYPES,
     SEAFARER_STATUSES,
     seafarerPatchRules

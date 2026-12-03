@@ -6,3 +6,6 @@ node_modules/
 !.env.example
 *.log
 server/uploads/cv/
+
+# Runtime artefacts from the local preview tunnel (logs, PIDs, tunnel URL)
+tools/out/

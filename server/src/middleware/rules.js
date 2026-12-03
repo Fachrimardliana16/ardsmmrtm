@@ -1,18 +1,14 @@
 /**
  * Request validation rules — mirrors TRD §3 payload contracts.
+ *
+ * Daftar rank, tipe kapal, dan dokumen diambil dari katalog bersama
+ * (src/data/catalog.js) supaya form publik, admin console, dan validasi
+ * server tidak pernah berbeda isi.
  */
 
-const RANKS = [
-    'Master / Captain',
-    'Chief Officer / 2nd Mate',
-    'Chief Engineer',
-    '2nd Engineer / 3rd Engineer',
-    'Able Seaman (AB) / Bosun',
-    'Oiler / Fitter',
-    'Chief Cook / Steward'
-];
+const { RANKS, VESSEL_TYPES, DOCUMENTS, DEPARTMENTS } = require('../data/catalog');
 
-const VESSEL_TYPES = ['Container', 'Tanker', 'Bulk', 'Offshore', 'Cruise'];
+const DEFAULT_CERTIFICATIONS = DOCUMENTS;
 
 const seafarerRules = {
     name: { label: 'Full name', required: true, minLength: 3, maxLength: 120 },
@@ -26,8 +22,13 @@ const seafarerRules = {
         patternMessage: 'Phone number may only contain digits, spaces, +, -, and parentheses.'
     },
     applied_rank: { label: 'Applied rank', required: true, enum: RANKS },
-    vessel_experience: { label: 'Vessel experience', required: false, maxLength: 60 },
-    certifications: { label: 'Certifications', required: false, type: 'array' }
+    department: {
+        label: 'Department',
+        required: false,
+        enum: DEPARTMENTS.map((dept) => dept.key)
+    },
+    vessel_experience: { label: 'Vessel experience', required: false, enum: VESSEL_TYPES },
+    certifications: { label: 'Valid documents', required: false, type: 'array' }
 };
 
 const principalRules = {
@@ -53,6 +54,8 @@ const newsletterRules = {
 module.exports = {
     RANKS,
     VESSEL_TYPES,
+    DOCUMENTS,
+    DEFAULT_CERTIFICATIONS,
     seafarerRules,
     principalRules,
     contactRules,

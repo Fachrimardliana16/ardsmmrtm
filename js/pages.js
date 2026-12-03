@@ -10,12 +10,12 @@
 
     /* Canonical job seeds (mirror of server/src/data/store.js SEED_JOBS). */
     const SEED_JOBS = [
-        { id: 'AM-JOB-1001', title: 'Master / Captain', category: 'deck', vessel_type: 'Container', vessel_name: 'Pacific Line', principal: 'Pacific Shipping Ltd.', flag_state: 'Singapore', salary_min: 8200, salary_max: 9000, salary_currency: 'USD', contract_duration: '4 months', joining_date: '2026-12-05', status: 'open' },
-        { id: 'AM-JOB-1002', title: 'Chief Engineer', category: 'engine', vessel_type: 'Tanker', vessel_name: 'Horizon', principal: 'Horizon Tankers S.A.', flag_state: 'Greece', salary_min: 9500, salary_max: 10200, salary_currency: 'USD', contract_duration: '3 months', joining_date: '2026-12-12', status: 'open' },
-        { id: 'AM-JOB-1003', title: 'Able Seaman (AB)', category: 'deck', vessel_type: 'Bulk', vessel_name: 'Global Fleet', principal: 'Global Maritime Fleet', flag_state: 'Japan', salary_min: 1800, salary_max: 2100, salary_currency: 'USD', contract_duration: '6 months', joining_date: '2026-11-28', status: 'open' },
-        { id: 'AM-JOB-1004', title: 'Chief Cook', category: 'hotel', vessel_type: 'Cruise', vessel_name: 'Royal Ocean', principal: 'Royal Ocean Cruises', flag_state: 'USA', salary_min: 2400, salary_max: 2800, salary_currency: 'USD', contract_duration: '5 months', joining_date: '2026-12-20', status: 'open' },
-        { id: 'AM-JOB-1005', title: '2nd Engineer', category: 'engine', vessel_type: 'Offshore', vessel_name: 'Trident', principal: 'Trident Offshore Services', flag_state: 'UAE', salary_min: 4500, salary_max: 5200, salary_currency: 'USD', contract_duration: '4 months', joining_date: '2026-12-01', status: 'open' },
-        { id: 'AM-JOB-1006', title: '2nd Officer', category: 'deck', vessel_type: 'LNG', vessel_name: 'Trans-Global', principal: 'Trans-Global Shipping', flag_state: 'United Kingdom', salary_min: 5000, salary_max: 5800, salary_currency: 'USD', contract_duration: '4 months', joining_date: '2026-12-08', status: 'open' }
+        { id: 'AM-JOB-1001', title: 'Master / Captain', category: 'deck', vessel_type: 'Container Vessel', vessel_name: 'Pacific Line', principal: 'Pacific Shipping Ltd.', flag_state: 'Singapore', salary_min: 8200, salary_max: 9000, salary_currency: 'USD', contract_duration: '4 months', joining_date: '2026-12-05', status: 'open' },
+        { id: 'AM-JOB-1002', title: 'Chief Engineer', category: 'engine', vessel_type: 'Oil / Product Tanker', vessel_name: 'Horizon', principal: 'Horizon Tankers S.A.', flag_state: 'Greece', salary_min: 9500, salary_max: 10200, salary_currency: 'USD', contract_duration: '3 months', joining_date: '2026-12-12', status: 'open' },
+        { id: 'AM-JOB-1003', title: 'Able Seaman (AB)', category: 'deck', vessel_type: 'Bulk Carrier', vessel_name: 'Global Fleet', principal: 'Global Maritime Fleet', flag_state: 'Japan', salary_min: 1800, salary_max: 2100, salary_currency: 'USD', contract_duration: '6 months', joining_date: '2026-11-28', status: 'open' },
+        { id: 'AM-JOB-1004', title: 'Fourth Officer', category: 'deck', vessel_type: 'Passenger / Cruise Ship', vessel_name: 'Royal Ocean', principal: 'Royal Ocean Cruises', flag_state: 'USA', salary_min: 3400, salary_max: 3800, salary_currency: 'USD', contract_duration: '5 months', joining_date: '2026-12-20', status: 'open' },
+        { id: 'AM-JOB-1005', title: 'Second Engineer', category: 'engine', vessel_type: 'Offshore Vessel', vessel_name: 'Trident', principal: 'Trident Offshore Services', flag_state: 'UAE', salary_min: 4500, salary_max: 5200, salary_currency: 'USD', contract_duration: '4 months', joining_date: '2026-12-01', status: 'open' },
+        { id: 'AM-JOB-1006', title: 'Second Officer', category: 'deck', vessel_type: 'LNG / LPG Carrier', vessel_name: 'Trans-Global', principal: 'Trans-Global Shipping', flag_state: 'United Kingdom', salary_min: 5000, salary_max: 5800, salary_currency: 'USD', contract_duration: '4 months', joining_date: '2026-12-08', status: 'open' }
     ];
 
     const $ = (s, p = document) => p.querySelector(s);
@@ -298,9 +298,8 @@
     }
 
     function categoryLabel(cat) {
-        if (cat === 'deck') return 'Deck / Nautical';
-        if (cat === 'engine') return 'Engine / Technical';
-        if (cat === 'hotel') return 'Hotel & Catering';
+        if (cat === 'deck') return 'Deck Department';
+        if (cat === 'engine') return 'Engine Department';
         return cat || 'Deck';
     }
 

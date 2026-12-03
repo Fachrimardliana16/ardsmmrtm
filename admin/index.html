@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/admin-mobile.css">
 </head>
 <body>
     <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
@@ -25,6 +26,8 @@
                 </span>
             </div>
 
+
+                <span class="admin-sidebar__current" data-sidebar-current>Dashboard</span>
             <button type="button" class="admin-menu-toggle" data-admin-menu aria-expanded="false" aria-controls="admin-nav" aria-label="Open menu">
                 <svg class="admin-menu-toggle__open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
                 <svg class="admin-menu-toggle__close" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -274,9 +277,8 @@
                     </select>
                     <select data-filter-select="category" class="field toolbar-select" aria-label="Filter vacancies by category">
                         <option value="">All departments</option>
-                        <option value="deck">Deck</option>
-                        <option value="engine">Engine</option>
-                        <option value="hotel">Hotel &amp; Catering</option>
+                        <option value="deck">Deck Department</option>
+                        <option value="engine">Engine Department</option>
                     </select>
                 </div>
 
@@ -1011,16 +1013,44 @@
             <form id="job-form" class="modal__form" novalidate data-job-id="">
                 <div class="form-grid form-grid--2">
                     <div class="field">
-                        <label for="job-title">Position title <span class="req">*</span></label>
-                        <input id="job-title" name="title" required placeholder="e.g. Chief Officer">
+                    <label for="job-title">Position / rank <span class="req">*</span></label>
+                    <select id="job-title" name="title" required>
+                    <option value="">Select a rank</option>
+                    <optgroup label="Deck Department">
+                    <option value="Master / Captain">Master / Captain</option>
+                    <option value="Chief Officer">Chief Officer</option>
+                    <option value="Second Officer">Second Officer</option>
+                    <option value="Third Officer">Third Officer</option>
+                    <option value="Fourth Officer">Fourth Officer</option>
+                    <option value="Deck Cadet">Deck Cadet</option>
+                    <option value="Bosun">Bosun</option>
+                    <option value="Able Seaman (AB)">Able Seaman (AB)</option>
+                    <option value="Ordinary Seaman (OS)">Ordinary Seaman (OS)</option>
+                    <option value="Deck Rating">Deck Rating</option>
+                    </optgroup>
+                    <optgroup label="Engine Department">
+                    <option value="Chief Engineer">Chief Engineer</option>
+                    <option value="Second Engineer">Second Engineer</option>
+                    <option value="Third Engineer">Third Engineer</option>
+                    <option value="Fourth Engineer">Fourth Engineer</option>
+                    <option value="Fifth Engineer">Fifth Engineer</option>
+                    <option value="Engine Cadet">Engine Cadet</option>
+                    <option value="ETO">ETO</option>
+                    <option value="Electrician">Electrician</option>
+                    <option value="Fitter">Fitter</option>
+                    <option value="Motorman">Motorman</option>
+                    <option value="Oiler">Oiler</option>
+                    <option value="Wiper">Wiper</option>
+                    <option value="Engine Rating">Engine Rating</option>
+                    </optgroup>
+                    </select>
                     </div>
                     <div class="field">
-                        <label for="job-category">Department <span class="req">*</span></label>
-                        <select id="job-category" name="category" required>
-                            <option value="deck">Deck / Nautical</option>
-                            <option value="engine">Engine / Technical</option>
-                            <option value="hotel">Hotel &amp; Catering</option>
-                        </select>
+                    <label for="job-category">Department <span class="req">*</span></label>
+                    <select id="job-category" name="category" required>
+                    <option value="deck">Deck Department</option>
+                    <option value="engine">Engine Department</option>
+                    </select>
                     </div>
                 </div>
 
@@ -1028,12 +1058,20 @@
                     <div class="field">
                         <label for="job-vessel-type">Vessel type <span class="req">*</span></label>
                         <select id="job-vessel-type" name="vessel_type" required>
-                            <option value="Container">Container</option>
-                            <option value="Tanker">Tanker</option>
-                            <option value="Bulk">Bulk carrier</option>
-                            <option value="LNG">LNG / LPG</option>
-                            <option value="Offshore">Offshore</option>
-                            <option value="Cruise">Cruise / passenger</option>
+                            <option value="Container Vessel">Container Vessel</option>
+                            <option value="Bulk Carrier">Bulk Carrier</option>
+                            <option value="General Cargo">General Cargo</option>
+                            <option value="Oil / Product Tanker">Oil / Product Tanker</option>
+                            <option value="Chemical Tanker">Chemical Tanker</option>
+                            <option value="LNG / LPG Carrier">LNG / LPG Carrier</option>
+                            <option value="Offshore Vessel">Offshore Vessel</option>
+                            <option value="Tugboat">Tugboat</option>
+                            <option value="Supply Vessel (PSV / AHTS)">Supply Vessel (PSV / AHTS)</option>
+                            <option value="Passenger / Cruise Ship">Passenger / Cruise Ship</option>
+                            <option value="Ferry / Ro-Ro">Ferry / Ro-Ro</option>
+                            <option value="Yacht">Yacht</option>
+                            <option value="Fishing Vessel">Fishing Vessel</option>
+                            <option value="Other Vessel">Other Vessel</option>
                         </select>
                     </div>
                     <div class="field">
@@ -1303,6 +1341,7 @@
             window.location.replace('login.html');
         }
     </script>
+    <script src="../js/catalog.js" defer></script>
     <script src="../js/sanitize.js" defer></script>
     <script src="../js/admin.js" defer></script>
 </body>
