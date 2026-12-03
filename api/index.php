@@ -233,10 +233,23 @@ function department_of_rank(string $rank): string
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path   = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
-// Buang prefix skrip kalau API diakses langsung (mis. /api/index.php/...)
+// Buang prefix direktori skrip (mis. /api, /api/index.php) agar router
+// bekerja sama baik diakses sebagai /api/jobs maupun /api/v1/jobs.
 $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
 if ($scriptDir !== '' && $scriptDir !== '/' && str_starts_with($path, $scriptDir)) {
     $path = substr($path, strlen($scriptDir));
+}
+$path = '/' . trim($path, '/');
+
+// Frontend memanggil /api/v1/*; router di bawah memakai path tanpa versi.
+// Terima /jobs, /v1/jobs, dan /api/v1/jobs tanpa mengubah daftar rute.
+$path = preg_replace('#^/(?:api/)?v\d+(?=/|$)#', '', $path) ?: '';
+if ($path === '' || $path === '/') {
+    // Akar API: beri petunjuk singkat, jangan 404 kosong.
+    if ($method === 'GET') {
+        ok(['service' => 'Ardson Maritime API', 'version' => 'v1']);
+    }
+    fail('Endpoint tidak ditemukan.', 404);
 }
 $path = '/' . trim($path, '/');
 
