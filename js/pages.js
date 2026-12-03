@@ -98,10 +98,11 @@
             /* network failure — fall through to the seed list */
         }
 
-        // A deleted vacancy must stay deleted. Only fall back to the local
-        // seed list when the API could not be reached at all.
+        // A deleted vacancy must stay deleted: don't resurrect seed data.
+        // Bila API tidak terjangkau, halaman menampilkan pesan tidak ditemukan
+        // yang jujur, bukan contoh lowongan yang sudah dihapus admin.
         if (!job && !apiReached) {
-            job = SEED_JOBS.find((j) => j.id === id) || null;
+            job = null;
         }
 
         if (!job) { renderJobMissing(root); return; }

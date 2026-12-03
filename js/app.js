@@ -448,7 +448,18 @@
         const countEl = $('#job-count-visible');
         if (countEl) countEl.textContent = String(visibleCount);
         const emptyEl = $('#jobs-empty');
-        if (emptyEl) emptyEl.classList.toggle('is-visible', visibleCount === 0);
+        if (emptyEl) {
+            emptyEl.classList.toggle('is-visible', visibleCount === 0);
+            // Teks kosong diambil dari fallback supaya tidak berbunyi
+            // "no vacancies in this department" ketika memang belum ada lowongan.
+            const fb = (window.ARD_FALLBACK && window.ARD_FALLBACK.jobs) || {};
+            const h3 = emptyEl.querySelector('h3');
+            const pEl = emptyEl.querySelector('p');
+            if (visibleCount === 0) {
+                if (h3 && fb.empty_title) h3.textContent = fb.empty_title;
+                if (pEl && fb.empty_text) pEl.textContent = fb.empty_text;
+            }
+        }
 
         $$('#job-tabs button').forEach(btn => {
             const isActive = btn.getAttribute('data-tab') === category;
@@ -465,7 +476,9 @@
             // The API is authoritative: an empty board means every vacancy
             // was removed or closed in the admin console. Seeds are only a
             // fallback when the API cannot be reached at all.
-            state.jobs = (res && Array.isArray(res.data)) ? res.data : SEED_JOBS;
+            // API adalah sumber kebenaran: daftar kosong berarti belum ada
+            // lowongan, bukan alasan menampilkan data contoh.
+            state.jobs = (res && Array.isArray(res.data)) ? res.data : [];
         } catch (_err) {
             state.jobs = SEED_JOBS;
         } finally {
