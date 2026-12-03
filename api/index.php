@@ -12,6 +12,23 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lib.php';
+
+// ---------------------------------------------------------------
+// Delegasi rute admin ke admin.php (Tahap 2).
+// Diletakkan TEPAT SETELAH declare(strict_types=1) karena declare wajib
+// jadi statement pertama. require_once mencegah tabrakan fungsi
+// body/db/ok/fail yang ada di kedua berkas.
+// ---------------------------------------------------------------
+(function (): void {
+    $uri  = $_SERVER['REQUEST_URI'] ?? '/';
+    $path = parse_url($uri, PHP_URL_PATH) ?: '/';
+    if (preg_match('#(^|/)admin(/|$)#', $path)) {
+        require_once __DIR__ . '/admin.php';
+        exit;
+    }
+})();
+
 // ---------------------------------------------------------------
 // Bootstrap
 // ---------------------------------------------------------------
@@ -52,179 +69,35 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 // Utilitas respons
 // ---------------------------------------------------------------
 
-function json_out(array $payload, int $status = 200): void
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    exit;
-}
 
-function ok(array $data, int $status = 200): void
-{
-    json_out(['ok' => true] + $data, $status);
-}
 
-function fail(string $message, int $status = 400): void
-{
-    json_out(['ok' => false, 'message' => $message], $status);
-}
 
 // ---------------------------------------------------------------
 // Database
 // ---------------------------------------------------------------
 
-function db(): PDO
-{
-    static $pdo = null;
-    if ($pdo instanceof PDO) {
-        return $pdo;
-    }
-    global $CONFIG;
-    $d = $CONFIG['db'];
-    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s',
-        $d['host'], $d['port'], $d['name'], $d['charset']);
-    try {
-        $pdo = new PDO($dsn, $d['user'], $d['pass'], [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]);
-    } catch (PDOException $e) {
-        error_log('[ardson-api] DB connection failed: ' . $e->getMessage());
-        fail('Layanan sedang tidak tersedia.', 503);
-    }
-    return $pdo;
-}
 
 // ---------------------------------------------------------------
 // Rate limit sederhana berbasis file (tanpa Redis di shared hosting)
 // ---------------------------------------------------------------
 
-function rate_limit_check(): void
-{
-    global $CONFIG;
-    $ip  = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    $ip  = trim(explode(',', $ip)[0]);
-    $key = sys_get_temp_dir() . '/ardson_rl_' . md5($ip);
-    $now = time();
-    $max = (int) $CONFIG['rate_limit']['max'];
-    $win = (int) $CONFIG['rate_limit']['window'];
-
-    $hits = [];
-    if (is_file($key)) {
-        $raw = @file_get_contents($key);
-        if ($raw !== false) {
-            $hits = json_decode($raw, true) ?: [];
-        }
-    }
-    $hits = array_values(array_filter($hits, static fn ($t) => ($now - (int) $t) < $win));
-
-    if (count($hits) >= $max) {
-        fail('Terlalu banyak pengiriman. Silakan coba lagi nanti.', 429);
-    }
-    $hits[] = $now;
-    @file_put_contents($key, json_encode($hits), LOCK_EX);
-}
 
 // ---------------------------------------------------------------
 // Validasi & parsing input
 // ---------------------------------------------------------------
 
-function body(): array
-{
-    static $parsed = null;
-    if (is_array($parsed)) {
-        return $parsed;
-    }
-    $ctype = $_SERVER['CONTENT_TYPE'] ?? '';
-    if (stripos($ctype, 'application/json') !== false) {
-        $raw = file_get_contents('php://input');
-        $parsed = json_decode($raw ?: '{}', true) ?: [];
-    } else {
-        $parsed = $_POST ?: [];
-    }
-    return $parsed;
-}
 
-function field(array $src, string $key, string $label, bool $required = true, int $max = 0): string
-{
-    $v = isset($src[$key]) ? trim((string) $src[$key]) : '';
-    if ($required && $v === '') {
-        fail($label . ' wajib diisi.', 422);
-    }
-    if ($max > 0 && mb_strlen($v) > $max) {
-        fail($label . ' terlalu panjang (maksimal ' . $max . ' karakter).', 422);
-    }
-    return $v;
-}
 
-function need_email(string $email): void
-{
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        fail('Alamat email tidak valid.', 422);
-    }
-}
 
-function need_enum(string $value, array $allowed, string $label): string
-{
-    if (!in_array($value, $allowed, true)) {
-        fail($label . ' tidak dikenali.', 422);
-    }
-    return $value;
-}
 
-function client_ip(): string
-{
-    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
-    return substr(trim(explode(',', $ip)[0]), 0, 64);
-}
 
 /** Nomor referensi berurutan: AM-2026-00001 */
-function next_reference(PDO $pdo, string $counter, string $prefix): string
-{
-    $pdo->prepare('UPDATE counters SET value = value + 1 WHERE name = ?')->execute([$counter]);
-    $stmt = $pdo->prepare('SELECT value FROM counters WHERE name = ?');
-    $stmt->execute([$counter]);
-    $n = (int) ($stmt->fetchColumn() ?: 1);
-    return sprintf('%s-%s-%05d', $prefix, date('Y'), $n);
-}
 
 // ---------------------------------------------------------------
 // Katalog (cermin dari server/src/data/catalog.js)
 // ---------------------------------------------------------------
 
-const RANKS_DECK = [
-    'Master / Captain', 'Chief Officer', 'Second Officer', 'Third Officer',
-    'Fourth Officer', 'Deck Cadet', 'Bosun', 'Able Seaman (AB)',
-    'Ordinary Seaman (OS)', 'Deck Rating',
-];
-const RANKS_ENGINE = [
-    'Chief Engineer', 'Second Engineer', 'Third Engineer', 'Fourth Engineer',
-    'Fifth Engineer', 'Engine Cadet', 'ETO', 'Electrician', 'Fitter',
-    'Motorman', 'Oiler', 'Wiper', 'Engine Rating',
-];
-const VESSEL_TYPES = [
-    'Container Vessel', 'Bulk Carrier', 'General Cargo', 'Oil / Product Tanker',
-    'Chemical Tanker', 'LNG / LPG Carrier', 'Offshore Vessel', 'Tugboat',
-    'Supply Vessel (PSV / AHTS)', 'Passenger / Cruise Ship', 'Ferry / Ro-Ro',
-    'Yacht', 'Fishing Vessel', 'Other Vessel', 'No Experience',
-];
-const DOCUMENTS = [
-    'Passport', "Seaman's Book", 'BST (Basic Safety Training)',
-    'Medical Certificate (Fit for Sea Service)',
-];
 
-function department_of_rank(string $rank): string
-{
-    if (in_array($rank, RANKS_DECK, true)) {
-        return 'deck';
-    }
-    if (in_array($rank, RANKS_ENGINE, true)) {
-        return 'engine';
-    }
-    return '';
-}
 
 // ---------------------------------------------------------------
 // Router
@@ -252,15 +125,6 @@ if ($path === '' || $path === '/') {
     fail('Endpoint tidak ditemukan.', 404);
 }
 $path = '/' . trim($path, '/');
-
-// ---------------------------------------------------------------
-// Delegasi: rute /admin/* ditangani admin.php (Tahap 2).
-// Ditaruh di sini supaya tetap bekerja walau .htaccess tidak aktif.
-// ---------------------------------------------------------------
-if (preg_match('#^/(?:api/)?v?\d*/?admin(/|$)#', $path) || $path === '/admin' || $path === '/admin/') {
-    require __DIR__ . '/admin.php';
-    exit;
-}
 
 try {
     // ---------- Health ----------
@@ -553,39 +417,4 @@ try {
 // Formatter — bentuk respons harus sama dengan server Node
 // ---------------------------------------------------------------
 
-function format_job(array $r): array
-{
-    return [
-        'id'                => $r['id'],
-        'title'             => $r['title'],
-        'category'          => $r['category'],
-        'vessel_type'       => $r['vessel_type'],
-        'vessel_name'       => $r['vessel_name'] ?? '',
-        'principal'         => $r['principal'],
-        'flag_state'        => $r['flag_state'] ?? '',
-        'salary_min'        => $r['salary_min'] !== null ? (int) $r['salary_min'] : null,
-        'salary_max'        => $r['salary_max'] !== null ? (int) $r['salary_max'] : null,
-        'salary_currency'   => $r['salary_currency'] ?? 'USD',
-        'contract_duration' => $r['contract_duration'] ?? '',
-        'joining_date'      => $r['joining_date'] ?? null,
-        'status'            => $r['status'],
-        'posted_at'         => isset($r['posted_at']) ? str_replace(' ', 'T', (string) $r['posted_at']) . 'Z' : null,
-    ];
-}
 
-function format_insight(array $r): array
-{
-    return [
-        'id'         => $r['id'],
-        'slug'       => $r['slug'],
-        'title'      => $r['title'],
-        'tag'        => $r['tag'] ?? '',
-        'date'       => $r['date'] ?? null,
-        'read'       => $r['read'] ?? '',   // kolom di-backtick di SQL
-        'image'      => $r['image'] ?? '',
-        'lede'       => $r['lede'] ?? '',
-        'body'       => $r['body'] ?? '',
-        'status'     => $r['status'],
-        'created_at' => isset($r['created_at']) ? str_replace(' ', 'T', (string) $r['created_at']) . 'Z' : null,
-    ];
-}
