@@ -14,3 +14,7 @@ api/config.php
 
 # CV pelamar (data pribadi) — jangan masuk repo
 api/uploads/
+
+# Dokumen komersial (invoice/penawaran) — jangan ikut repo
+INVOICE*
+PENAWARAN*
