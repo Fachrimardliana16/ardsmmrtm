@@ -1,190 +1,151 @@
--- Ardson Maritime — MySQL schema
--- Import with phpMyAdmin, or let api/install.php run it once.
--- Every table uses InnoDB + utf8mb4 for Indonesian characters and emoji.
+-- ============================================================
+-- Ardson Maritime — skema database (Tahap 1)
+-- MySQL / MariaDB · UTF-8 · InnoDB
+--
+-- Jalankan di phpMyAdmin (Hostinger) pada database `ardson_beta_db`.
+-- Aman dijalankan ulang: semua tabel memakai IF NOT EXISTS.
+-- ============================================================
 
 SET NAMES utf8mb4;
+SET time_zone = '+07:00';
 
-CREATE TABLE IF NOT EXISTS `counters` (
-    `name` VARCHAR(40) NOT NULL,
-    `value` BIGINT NOT NULL DEFAULT 0,
-    PRIMARY KEY (`name`)
+-- ------------------------------------------------------------
+-- Lowongan (vacancy)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS jobs (
+    `id`                VARCHAR(32)  NOT NULL PRIMARY KEY,
+    `title`             VARCHAR(120) NOT NULL,
+    `category`          VARCHAR(16)  NOT NULL,              -- deck | engine
+    `vessel_type`       VARCHAR(80)  NOT NULL,
+    `vessel_name`       VARCHAR(120)          DEFAULT NULL,
+    `principal`         VARCHAR(160) NOT NULL,
+    `flag_state`        VARCHAR(80)           DEFAULT NULL,
+    `salary_min`        INT UNSIGNED          DEFAULT NULL,
+    `salary_max`        INT UNSIGNED          DEFAULT NULL,
+    `salary_currency`   VARCHAR(8)            DEFAULT 'USD',
+    `contract_duration` VARCHAR(60)           DEFAULT NULL,
+    `joining_date`      DATE                  DEFAULT NULL,
+    `status`            VARCHAR(16)  NOT NULL DEFAULT 'open', -- open | filled | closed
+    `posted_at`         DATETIME              DEFAULT NULL,
+    `created_at`        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`        DATETIME              DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_jobs_status (status),
+    KEY idx_jobs_category (category),
+    KEY idx_jobs_posted (posted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `settings` (
-    `id` TINYINT NOT NULL,
-    `data` LONGTEXT NOT NULL,
-    PRIMARY KEY (`id`)
+-- ------------------------------------------------------------
+-- Insight (artikel)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS insights (
+    `id`         VARCHAR(32)  NOT NULL PRIMARY KEY,
+    `slug`       VARCHAR(180) NOT NULL,
+    `title`      VARCHAR(200) NOT NULL,
+    `tag`        VARCHAR(60)           DEFAULT NULL,
+    `date`     DATE                  DEFAULT NULL,
+    `read`     VARCHAR(40)           DEFAULT NULL,
+    `image`      VARCHAR(500)          DEFAULT NULL,
+    `lede`       TEXT                  DEFAULT NULL,
+    `body`       MEDIUMTEXT            DEFAULT NULL,
+    `status`     VARCHAR(16)  NOT NULL DEFAULT 'published',
+    `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_insights_slug (slug),
+    KEY idx_insights_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `jobs` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `title` VARCHAR(160) NOT NULL DEFAULT '',
-    `category` VARCHAR(20) NOT NULL DEFAULT 'deck',
-    `vessel_type` VARCHAR(40) NOT NULL DEFAULT 'Container',
-    `vessel_name` VARCHAR(80) NOT NULL DEFAULT '',
-    `principal` VARCHAR(140) NOT NULL DEFAULT '',
-    `flag_state` VARCHAR(60) NOT NULL DEFAULT '',
-    `salary_min` INT NOT NULL DEFAULT 0,
-    `salary_max` INT NOT NULL DEFAULT 0,
-    `salary_currency` VARCHAR(8) NOT NULL DEFAULT 'USD',
-    `contract_duration` VARCHAR(60) NOT NULL DEFAULT '4 months',
-    `joining_date` VARCHAR(10) NOT NULL DEFAULT '',
-    `status` VARCHAR(20) NOT NULL DEFAULT 'open',
-    `posted_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `extra` LONGTEXT NULL,
-    PRIMARY KEY (`id`),
-    KEY `jobs_status` (`status`),
-    KEY `jobs_sort` (`sort_order`)
+-- ------------------------------------------------------------
+-- Pengaturan situs (brand, hero copy, blok konten) — JSON per section
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS settings (
+    `section`    VARCHAR(40) NOT NULL PRIMARY KEY,   -- site | hero | pages | blocks | ...
+    `payload`    LONGTEXT    NOT NULL,
+    `updated_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `seafarers` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `reference` VARCHAR(32) NOT NULL DEFAULT '',
-    `name` VARCHAR(160) NOT NULL DEFAULT '',
-    `email` VARCHAR(190) NOT NULL DEFAULT '',
-    `phone` VARCHAR(40) NOT NULL DEFAULT '',
-    `applied_rank` VARCHAR(120) NOT NULL DEFAULT '',
-    `vessel_experience` VARCHAR(80) NOT NULL DEFAULT 'Other',
-    `certifications` LONGTEXT NULL,
-    `cv_file` VARCHAR(180) NULL,
-    `status` VARCHAR(20) NOT NULL DEFAULT 'new',
-    `notes` TEXT NULL,
-    `screened_by` VARCHAR(190) NULL,
-    `screened_at` VARCHAR(32) NULL,
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `updated_at` VARCHAR(32) NULL,
-    PRIMARY KEY (`id`),
-    KEY `seafarers_sort` (`sort_order`),
-    KEY `seafarers_reference` (`reference`)
+-- ------------------------------------------------------------
+-- Pendaftaran seafarer (dari form publik)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS seafarers (
+    `id`                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `reference`          VARCHAR(32)     NOT NULL,
+    `name`               VARCHAR(120)    NOT NULL,
+    `email`              VARCHAR(160)    NOT NULL,
+    `phone`              VARCHAR(32)     NOT NULL,
+    `applied_rank`       VARCHAR(120)    NOT NULL,
+    `department`         VARCHAR(16)     NOT NULL DEFAULT '',   -- deck | engine
+    `vessel_experience`  VARCHAR(80)              DEFAULT NULL,
+    `certifications`     TEXT                     DEFAULT NULL,  -- JSON array
+    `cv_file`            VARCHAR(255)             DEFAULT NULL,
+    `cv_original`        VARCHAR(255)             DEFAULT NULL,
+    `source_ip`          VARCHAR(64)              DEFAULT NULL,
+    `status`             VARCHAR(16)     NOT NULL DEFAULT 'new',
+    `notes`              TEXT                     DEFAULT NULL,
+    `created_at`         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`         DATETIME                 DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_seafarers_reference (reference),
+    KEY idx_seafarers_email (email),
+    KEY idx_seafarers_status (status),
+    KEY idx_seafarers_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `crew_requests` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `reference` VARCHAR(32) NOT NULL DEFAULT '',
-    `company_name` VARCHAR(190) NOT NULL DEFAULT '',
-    `email` VARCHAR(190) NOT NULL DEFAULT '',
-    `vessel_type` VARCHAR(60) NOT NULL DEFAULT '',
-    `joining_date` VARCHAR(10) NOT NULL DEFAULT '',
-    `required_ranks` TEXT NOT NULL,
-    `contract_duration` VARCHAR(60) NOT NULL DEFAULT 'TBD',
-    `flag_state` VARCHAR(80) NOT NULL DEFAULT 'TBD',
-    `status` VARCHAR(30) NOT NULL DEFAULT 'new',
-    `emergency` TINYINT NOT NULL DEFAULT 0,
-    `port` VARCHAR(160) NULL,
-    `reason` VARCHAR(160) NULL,
-    `notes` TEXT NULL,
-    `assigned_to` VARCHAR(190) NULL,
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `updated_at` VARCHAR(32) NULL,
-    PRIMARY KEY (`id`),
-    KEY `crew_requests_sort` (`sort_order`),
-    KEY `crew_requests_status` (`status`)
+-- ------------------------------------------------------------
+-- Permintaan kru (dari principal / shipowner)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS crew_requests (
+    `id`                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `reference`         VARCHAR(32)     NOT NULL,
+    `company_name`      VARCHAR(160)    NOT NULL,
+    `email`             VARCHAR(160)    NOT NULL,
+    `vessel_type`       VARCHAR(80)     NOT NULL,
+    `joining_date`      DATE                     DEFAULT NULL,
+    `required_ranks`    TEXT            NOT NULL,
+    `contract_duration` VARCHAR(60)              DEFAULT NULL,
+    `flag_state`        VARCHAR(80)              DEFAULT NULL,
+    `emergency`         TINYINT(1)      NOT NULL DEFAULT 0,
+    `port`              VARCHAR(120)             DEFAULT NULL,
+    `reason`            VARCHAR(120)             DEFAULT NULL,
+    `notes`             TEXT                     DEFAULT NULL,
+    `status`            VARCHAR(16)     NOT NULL DEFAULT 'new',
+    `source_ip`         VARCHAR(64)              DEFAULT NULL,
+    `created_at`        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`        DATETIME                 DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_creq_reference (reference),
+    KEY idx_creq_status (status),
+    KEY idx_creq_emergency (emergency)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `contacts` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `name` VARCHAR(160) NOT NULL DEFAULT '',
-    `email` VARCHAR(190) NOT NULL DEFAULT '',
-    `message` TEXT NOT NULL,
-    `status` VARCHAR(20) NOT NULL DEFAULT 'unread',
-    `notes` TEXT NULL,
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `updated_at` VARCHAR(32) NULL,
-    PRIMARY KEY (`id`),
-    KEY `contacts_sort` (`sort_order`),
-    KEY `contacts_status` (`status`)
+-- ------------------------------------------------------------
+-- Pesan kontak
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS contacts (
+    `id`         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `name`       VARCHAR(120)    NOT NULL,
+    `email`      VARCHAR(160)    NOT NULL,
+    `message`    TEXT            NOT NULL,
+    `status`     VARCHAR(16)     NOT NULL DEFAULT 'new',
+    `source_ip`  VARCHAR(64)              DEFAULT NULL,
+    `created_at` DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_contacts_status (status),
+    KEY idx_contacts_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `subscribers` (
-    `email` VARCHAR(190) NOT NULL,
-    `subscribed_at` VARCHAR(32) NOT NULL DEFAULT '',
-    PRIMARY KEY (`email`)
+-- ------------------------------------------------------------
+-- Langganan newsletter
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS subscribers (
+    `id`            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `email`         VARCHAR(160)    NOT NULL,
+    `subscribed_at` DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_subscribers_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `insights` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `slug` VARCHAR(220) NOT NULL,
-    `title` VARCHAR(220) NOT NULL DEFAULT '',
-    `tag` VARCHAR(80) NOT NULL DEFAULT 'Career guide',
-    `date` VARCHAR(10) NOT NULL DEFAULT '',
-    `read` VARCHAR(40) NOT NULL DEFAULT '4 min read',
-    `image` VARCHAR(255) NOT NULL DEFAULT '',
-    `lede` TEXT NULL,
-    `body` LONGTEXT NULL,
-    `status` VARCHAR(20) NOT NULL DEFAULT 'draft',
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `extra` LONGTEXT NULL,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `insights_slug` (`slug`),
-    KEY `insights_status` (`status`),
-    KEY `insights_date` (`date`)
+-- ------------------------------------------------------------
+-- Penghitung referensi (AM-2026-00001) — supaya tidak bentrok
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS counters (
+    `name`       VARCHAR(40)     NOT NULL PRIMARY KEY,
+    `value`      BIGINT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `roles` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `slug` VARCHAR(80) NOT NULL DEFAULT '',
-    `name` VARCHAR(120) NOT NULL DEFAULT '',
-    `description` TEXT NULL,
-    `permissions` LONGTEXT NULL,
-    `locked` TINYINT NOT NULL DEFAULT 0,
-    PRIMARY KEY (`id`),
-    KEY `roles_slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `admin_users` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `name` VARCHAR(160) NOT NULL DEFAULT '',
-    `email` VARCHAR(190) NOT NULL DEFAULT '',
-    `role` VARCHAR(80) NOT NULL DEFAULT 'viewer',
-    `status` VARCHAR(20) NOT NULL DEFAULT 'invited',
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `last_login` VARCHAR(32) NULL,
-    PRIMARY KEY (`id`),
-    KEY `admin_users_email` (`email`),
-    KEY `admin_users_role` (`role`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `admin_sessions` (
-    `token_hash` CHAR(64) NOT NULL,
-    `user` VARCHAR(190) NOT NULL,
-    `issued_at` BIGINT NOT NULL,
-    `expires_at` BIGINT NOT NULL,
-    PRIMARY KEY (`token_hash`),
-    KEY `admin_sessions_expiry` (`expires_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `logs` (
-    `id` VARCHAR(40) NOT NULL,
-    `seq` BIGINT NOT NULL AUTO_INCREMENT,
-    `level` VARCHAR(20) NOT NULL DEFAULT 'info',
-    `actor` VARCHAR(190) NOT NULL DEFAULT 'system',
-    `action` VARCHAR(160) NOT NULL DEFAULT '',
-    `target` VARCHAR(160) NOT NULL DEFAULT '',
-    `detail` TEXT NULL,
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `logs_seq` (`seq`),
-    KEY `logs_level` (`level`),
-    KEY `logs_created` (`created_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `backups` (
-    `id` VARCHAR(40) NOT NULL,
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `filename` VARCHAR(190) NOT NULL DEFAULT '',
-    `payload` LONGTEXT NOT NULL,
-    `created_at` VARCHAR(32) NOT NULL DEFAULT '',
-    `created_by` VARCHAR(190) NOT NULL DEFAULT '',
-    `size_kb` INT NOT NULL DEFAULT 1,
-    `status` VARCHAR(20) NOT NULL DEFAULT 'ready',
-    `counts` LONGTEXT NULL,
-    PRIMARY KEY (`id`),
-    KEY `backups_sort` (`sort_order`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO counters (name, value) VALUES ('seafarer', 0), ('crew_request', 0)
+    ON DUPLICATE KEY UPDATE name = name;

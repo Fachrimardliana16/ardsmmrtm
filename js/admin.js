@@ -16,6 +16,49 @@
     const clearToken = () => { sessionStorage.removeItem(TOKEN_KEY); };
 
     /* ------------------------------------------------------------
+       Tabel -> kartu di ponsel.
+       Setiap <td> diberi data-label dari header kolomnya supaya CSS
+       bisa menampilkan label di samping nilai saat tabel dilipat.
+       ------------------------------------------------------------ */
+    function labelTableCells(scope) {
+        const root = scope || document;
+        root.querySelectorAll('.table-wrap table').forEach((table) => {
+            const heads = Array.from(table.querySelectorAll('thead th')).map((th) =>
+                th.textContent.replace(/\s+/g, ' ').trim()
+            );
+            table.querySelectorAll('tbody tr').forEach((row) => {
+                Array.from(row.children).forEach((cell, i) => {
+                    if (cell.tagName !== 'TD') return;
+                    if (cell.hasAttribute('data-label')) return;
+                    const label = heads[i] || '';
+                    const isAction = !!cell.querySelector('button, .cell-actions');
+                    cell.setAttribute('data-label', label || (isAction ? 'Actions' : 'Detail'));
+                });
+            });
+        });
+    }
+
+
+    /* Label halaman aktif di bawah brand sidebar (terlihat saat menu tertutup di ponsel) */
+    function syncSidebarCurrent() {
+        const el = document.querySelector('[data-sidebar-current]');
+        if (!el) return;
+        const active = document.querySelector('.admin-nav__link.is-active');
+        const text = active ? active.textContent.replace(/\s+/g, ' ').trim() : '';
+        el.textContent = text ? text.replace(/\d+$/, '').trim() : 'Dashboard';
+    }
+
+    // Tabel diisi lewat innerHTML di banyak tempat; observer menjaga label tetap ada.
+    let tableObserver = null;
+    function observeTables() {
+        if (tableObserver) return;
+        tableObserver = new MutationObserver(() => labelTableCells());
+        document.querySelectorAll('.table-wrap').forEach((wrap) => {
+            tableObserver.observe(wrap, { childList: true, subtree: true });
+        });
+    }
+
+    /* ------------------------------------------------------------
        State
        ------------------------------------------------------------ */
     const state = {
@@ -393,7 +436,7 @@
             title.textContent = `Update ${job.title}`;
             $('#job-title').value = job.title || '';
             $('#job-category').value = job.category || 'deck';
-            $('#job-vessel-type').value = job.vessel_type || 'Container';
+            $('#job-vessel-type').value = job.vessel_type || 'Container Vessel';
             $('#job-vessel-name').value = job.vessel_name || '';
             $('#job-principal').value = job.principal || '';
             $('#job-flag').value = job.flag_state || '';
@@ -1123,7 +1166,7 @@
         const form = $('#job-form');
         if (!form) return;
         $('#job-principal').value = r.company_name || '';
-        const vesselMap = { container: 'Container', tanker: 'Tanker', bulk: 'Bulk', gas: 'LNG', lng: 'LNG', offshore: 'Offshore', cruise: 'Cruise' };
+        const vesselMap = { container: 'Container Vessel', tanker: 'Oil / Product Tanker', bulk: 'Bulk Carrier', gas: 'LNG / LPG Carrier', lng: 'LNG / LPG Carrier', offshore: 'Offshore Vessel', tug: 'Tugboat', supply: 'Supply Vessel (PSV / AHTS)', cruise: 'Passenger / Cruise Ship', passenger: 'Passenger / Cruise Ship', ferry: 'Ferry / Ro-Ro', yacht: 'Yacht', fishing: 'Fishing Vessel', general: 'General Cargo' };
         const type = String(r.vessel_type || '').toLowerCase();
         const match = Object.keys(vesselMap).find((key) => type.includes(key));
         if (match) $('#job-vessel-type').value = vesselMap[match];
@@ -2661,6 +2704,10 @@
         initModals();
         initRecordRows();
         initFilters();
+        observeTables();
+        labelTableCells();
+        syncSidebarCurrent();
+        window.addEventListener('hashchange', syncSidebarCurrent);
         initTopbar();
         document.addEventListener('click', (event) => {
             const trigger = event.target.closest('[data-cv-download]');

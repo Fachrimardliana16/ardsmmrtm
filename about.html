@@ -34,11 +34,12 @@
     <meta name="geo.position" content="-7.3058;109.3654">
     <meta name="ICBM" content="-7.3058, 109.3654">
 
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
-    <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-v12.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/styles.css?v=1ccf599adf">
-    <link rel="stylesheet" href="css/pages.css?v=1ccf599adf">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pages.css">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -51,7 +52,7 @@
       "url": "https://www.ardsonmaritime.com",
       "description": "Indonesian maritime manning agency connecting STCW-verified seafarers with international shipowners. Free registration under MLC 2006.",
       "email": "ardsonmaritime@outlook.com",
-      "telephone": "+6285211254485",
+      "telephone": "+628****4485",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Purbalingga",
@@ -120,7 +121,7 @@
     <header id="site-header" class="site-header">
     <div class="container header-inner">
 
-        <a href="index.html" class="brand">
+        <a href="index.html" class="brand" aria-label="Ardson Maritime Career Center">
             <span class="brand__mark" aria-hidden="true" data-site-mark>A</span>
             <span class="brand__text">
                 <span class="brand__name" data-site-name>Ardson Maritime</span>
@@ -282,16 +283,32 @@
                     <div>
                         <span class="eyebrow">Our mandate</span>
                         <h2>Recruitment without shortcuts</h2>
-                        <p>
+                        <p class="about-lede">
                             Ardson Maritime Career Center brings together qualified Indonesian seafarers and
                             trusted maritime principals through professional recruitment, verified documentation,
                             and standards aligned with STCW.
                         </p>
-                        <p>
-                            Built on safety, competence, and transparent communication, our mission is to support
-                            sustainable sea careers while giving ship managers crew they can rely on. Every
-                            placement is traceable from the first document check to the joining report.
-                        </p>
+
+                        <!-- Poin ringkas: lebih mudah dipindai di ponsel daripada dua paragraf padat -->
+                        <ul class="about-points">
+                            <li>
+                                <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong>Verified before proposal</strong> — certificates, seaman's books, and sea service checked first.</span>
+                            </li>
+                            <li>
+                                <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong>Built on safety and competence</strong> — standards aligned with STCW 2010 and MLC 2006.</span>
+                            </li>
+                            <li>
+                                <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong>Transparent communication</strong> — sustainable sea careers for crew, reliable hands for ship managers.</span>
+                            </li>
+                        </ul>
+
+                        <div class="about-cta">
+                            <a href="jobs.html" class="btn btn--primary btn--sm">See open vacancies</a>
+                            <a href="contact.html" class="btn btn--ghost btn--sm">Contact the team</a>
+                        </div>
 
                         <dl class="about-facts">
                             <div>
@@ -314,8 +331,66 @@
                     </div>
 
                     <div class="about-media">
-                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;q=80&amp;w=800" srcset="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;q=80&amp;w=400 400w, https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;q=80&amp;w=600 600w, https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;q=80&amp;w=800 800w" sizes="(max-width: 640px) calc(100vw - 2rem), 300px" alt="Crew on deck" loading="lazy">
-                        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&amp;fit=crop&amp;q=80&amp;w=800" srcset="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&amp;fit=crop&amp;q=80&amp;w=400 400w, https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&amp;fit=crop&amp;q=80&amp;w=600 600w, https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&amp;fit=crop&amp;q=80&amp;w=800 800w" sizes="(max-width: 640px) calc(100vw - 2rem), 300px" alt="Container port" loading="lazy">
+                        <!-- Foto sebelumnya tidak relevan (bus di pegunungan, kastil berkabut).
+                             Diganti panel visual bertema maritim yang dirender dari data+SVG,
+                             jadi tidak bergantung stok foto acak. -->
+                        <figure class="about-visual">
+                            <div class="about-visual__chart" aria-hidden="true">
+                                <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" role="presentation">
+                                    <defs>
+                                        <linearGradient id="avSea" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0" stop-color="#041d30"/>
+                                            <stop offset="55%" stop-color="#0a3a5c"/>
+                                            <stop offset="100%" stop-color="#0f4c78"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="480" height="320" fill="url(#avSea)"/>
+                                    <g fill="none" stroke="#bfe0f2" stroke-opacity="0.12" stroke-width="1">
+                                        <path d="M0 60H480M0 120H480M0 180H480M0 240H480"/>
+                                        <path d="M60 0V320M120 0V320M180 0V320M240 0V320M300 0V320M360 0V320M420 0V320"/>
+                                    </g>
+                                    <g fill="none" stroke="#4aa8dc" stroke-opacity="0.22" stroke-width="1.4">
+                                        <path d="M-20 250 C 90 226, 150 268, 250 246 S 400 214, 500 244"/>
+                                        <path d="M-20 282 C 100 258, 170 296, 270 276 S 410 246, 500 274"/>
+                                    </g>
+                                    <g transform="translate(292 84)" fill="none" stroke="#f4d9a3" stroke-opacity="0.5">
+                                        <circle r="34" stroke-width="1"/>
+                                        <path d="M0 -34 L 5 -5 L 34 0 L 5 5 L 0 34 L -5 5 L -34 0 L -5 -5 Z" stroke-width="1"/>
+                                    </g>
+                                    <g transform="translate(70 168)" fill="none" stroke="#e9f2f9" stroke-opacity="0.5" stroke-width="1.6" stroke-linejoin="round">
+                                        <path d="M0 42 L 12 58 L 132 58 L 146 42 Z"/>
+                                        <g stroke-opacity="0.4" stroke-width="1.1">
+                                            <path d="M20 26 H 128 M20 34 H 128 M20 42 H 128"/>
+                                            <path d="M20 26 V 42 M38 26 V 42 M56 26 V 42 M74 26 V 42 M92 26 V 42 M110 26 V 42 M128 26 V 42"/>
+                                        </g>
+                                        <path d="M104 26 V 10 H 124 V 42" stroke-opacity="0.55"/>
+                                    </g>
+                                </svg>
+                            </div>
+                            <figcaption class="about-visual__caption">
+                                <span class="about-visual__label">Where we work</span>
+                                <strong>Deck &amp; Engine crew, mobilised worldwide</strong>
+                            </figcaption>
+                        </figure>
+
+                        <div class="about-stat-grid">
+                            <div class="about-stat">
+                                <span class="about-stat__num">2</span>
+                                <span class="about-stat__label">Departments crewed</span>
+                            </div>
+                            <div class="about-stat">
+                                <span class="about-stat__num">23</span>
+                                <span class="about-stat__label">Ranks in catalogue</span>
+                            </div>
+                            <div class="about-stat">
+                                <span class="about-stat__num">15</span>
+                                <span class="about-stat__label">Vessel types covered</span>
+                            </div>
+                            <div class="about-stat">
+                                <span class="about-stat__num">100%</span>
+                                <span class="about-stat__label">Placements under MLC 2006 contracts</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -372,7 +447,7 @@
                 <div class="steps">
                     <div class="step reveal">
                         <h3>Verify first</h3>
-                        <p>No candidate is proposed until every certificate and sea service record has been checked against the issuing authority.</p>
+                        <p>No candidate is proposed until every certificate and sea service record has been checked against the issuing authority. Every placement stays traceable from the first document check to the joining report.</p>
                     </div>
                     <div class="step reveal">
                         <h3>No fee to seafarers</h3>
@@ -519,43 +594,72 @@
                     <label for="seafarer-rank">Applied rank <span class="req">*</span></label>
                     <select id="seafarer-rank" name="applied_rank" required>
                         <option value="">Select a rank</option>
-                        <option value="Master / Captain">Master / Captain</option>
-                        <option value="Chief Officer / 2nd Mate">Chief Officer / 2nd Mate</option>
-                        <option value="Chief Engineer">Chief Engineer</option>
-                        <option value="2nd Engineer / 3rd Engineer">2nd / 3rd Engineer</option>
-                        <option value="Able Seaman (AB) / Bosun">Able Seaman (AB) / Bosun</option>
-                        <option value="Oiler / Fitter">Oiler / Fitter</option>
-                        <option value="Chief Cook / Steward">Chief Cook / Steward</option>
+                        <optgroup label="Deck Department">
+                            <option value="Master / Captain">Master / Captain</option>
+                            <option value="Chief Officer">Chief Officer</option>
+                            <option value="Second Officer">Second Officer</option>
+                            <option value="Third Officer">Third Officer</option>
+                            <option value="Fourth Officer">Fourth Officer</option>
+                            <option value="Deck Cadet">Deck Cadet</option>
+                            <option value="Bosun">Bosun</option>
+                            <option value="Able Seaman (AB)">Able Seaman (AB)</option>
+                            <option value="Ordinary Seaman (OS)">Ordinary Seaman (OS)</option>
+                            <option value="Deck Rating">Deck Rating</option>
+                        </optgroup>
+                        <optgroup label="Engine Department">
+                            <option value="Chief Engineer">Chief Engineer</option>
+                            <option value="Second Engineer">Second Engineer</option>
+                            <option value="Third Engineer">Third Engineer</option>
+                            <option value="Fourth Engineer">Fourth Engineer</option>
+                            <option value="Fifth Engineer">Fifth Engineer</option>
+                            <option value="Engine Cadet">Engine Cadet</option>
+                            <option value="ETO">ETO</option>
+                            <option value="Electrician">Electrician</option>
+                            <option value="Fitter">Fitter</option>
+                            <option value="Motorman">Motorman</option>
+                            <option value="Oiler">Oiler</option>
+                            <option value="Wiper">Wiper</option>
+                            <option value="Engine Rating">Engine Rating</option>
+                        </optgroup>
                     </select>
                 </div>
             </div>
 
             <div class="field">
                 <label for="seafarer-vessel">Vessel type experience</label>
-                <select id="seafarer-vessel" name="vessel_experience">
-                    <option value="Container">Container vessel</option>
-                    <option value="Oil Tanker">Oil / chemical tanker</option>
-                    <option value="Bulk Carrier">Bulk carrier</option>
-                    <option value="LNG/LPG">LNG / LPG gas carrier</option>
-                    <option value="Offshore">Offshore (AHTS / supply / tug)</option>
-                    <option value="Cruise">Cruise / passenger vessel</option>
+<select id="seafarer-vessel" name="vessel_experience">
+                    <option value="Container Vessel">Container Vessel</option>
+                    <option value="Bulk Carrier">Bulk Carrier</option>
+                    <option value="General Cargo">General Cargo</option>
+                    <option value="Oil / Product Tanker">Oil / Product Tanker</option>
+                    <option value="Chemical Tanker">Chemical Tanker</option>
+                    <option value="LNG / LPG Carrier">LNG / LPG Carrier</option>
+                    <option value="Offshore Vessel">Offshore Vessel</option>
+                    <option value="Tugboat">Tugboat</option>
+                    <option value="Supply Vessel (PSV / AHTS)">Supply Vessel (PSV / AHTS)</option>
+                    <option value="Passenger / Cruise Ship">Passenger / Cruise Ship</option>
+                    <option value="Ferry / Ro-Ro">Ferry / Ro-Ro</option>
+                    <option value="Yacht">Yacht</option>
+                    <option value="Fishing Vessel">Fishing Vessel</option>
+                    <option value="Other Vessel">Other Vessel</option>
+                    <option value="No Experience" selected>No Experience</option>
                 </select>
             </div>
 
             <fieldset style="border:0;padding:0;margin:0">
-                <legend style="font-size:.78rem;font-weight:500;color:var(--ink-soft);margin-bottom:.45rem">Valid certifications</legend>
+                <legend style="font-size:.78rem;font-weight:500;color:var(--ink-soft);margin-bottom:.45rem">Valid documents</legend>
                 <div class="check-grid">
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="BST" checked> BST (basic safety)
+                        <input type="checkbox" name="certifications" value="Passport" checked> Passport
                     </label>
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="Passport & Seaman Book" checked> Passport &amp; seaman's book
+                        <input type="checkbox" name="certifications" value="Seaman's Book" checked> Seaman's Book
                     </label>
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="Advanced Tanker CoP"> Advanced tanker (CoP)
+                        <input type="checkbox" name="certifications" value="BST (Basic Safety Training)" checked> BST (Basic Safety Training)
                     </label>
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="MCU Medical"> MCU medical (fit for sea)
+                        <input type="checkbox" name="certifications" value="Medical Certificate (Fit for Sea Service)"> Medical Certificate (Fit for Sea Service)
                     </label>
                 </div>
             </fieldset>
@@ -608,12 +712,21 @@
             <div class="form-grid form-grid--2">
                 <div class="field">
                     <label for="principal-vessel">Vessel type <span class="req">*</span></label>
-                    <select id="principal-vessel" name="vessel_type" required>
-                        <option value="Container">Container vessel</option>
-                        <option value="Tanker">Oil / chemical / gas tanker</option>
-                        <option value="Bulk">Bulk carrier</option>
-                        <option value="Offshore">Offshore supply / tug</option>
-                        <option value="Cruise">Cruise / passenger vessel</option>
+<select id="principal-vessel" name="vessel_type" required>
+                        <option value="Container Vessel">Container Vessel</option>
+                        <option value="Bulk Carrier">Bulk Carrier</option>
+                        <option value="General Cargo">General Cargo</option>
+                        <option value="Oil / Product Tanker">Oil / Product Tanker</option>
+                        <option value="Chemical Tanker">Chemical Tanker</option>
+                        <option value="LNG / LPG Carrier">LNG / LPG Carrier</option>
+                        <option value="Offshore Vessel">Offshore Vessel</option>
+                        <option value="Tugboat">Tugboat</option>
+                        <option value="Supply Vessel (PSV / AHTS)">Supply Vessel (PSV / AHTS)</option>
+                        <option value="Passenger / Cruise Ship">Passenger / Cruise Ship</option>
+                        <option value="Ferry / Ro-Ro">Ferry / Ro-Ro</option>
+                        <option value="Yacht">Yacht</option>
+                        <option value="Fishing Vessel">Fishing Vessel</option>
+                        <option value="Other Vessel">Other Vessel</option>
                     </select>
                 </div>
                 <div class="field">
@@ -624,7 +737,7 @@
 
             <div class="field">
                 <label for="principal-ranks">Required ranks and quantity <span class="req">*</span></label>
-                <textarea id="principal-ranks" name="required_ranks" rows="3" required placeholder="e.g. 1 Chief Engineer (MAN B&amp;W), 2 AB, 1 Chief Cook. Embarkation port: Singapore."></textarea>
+                <textarea id="principal-ranks" name="required_ranks" rows="3" required placeholder="e.g. 1 Chief Engineer (MAN B&amp;W), 2 Able Seaman (AB), 1 Motorman. Embarkation port: Singapore."></textarea>
             </div>
 
             <div class="form-grid form-grid--2">
@@ -644,9 +757,11 @@
 </div>
 
     <script>window.ARDSON_CONFIG = { apiBase: '/api/v1' };</script>
-    <script src="js/sanitize.js?v=1ccf599adf" defer></script>
-    <script src="js/site.js?v=1ccf599adf" defer></script>
-    <script src="js/pages.js?v=1ccf599adf" defer></script>
-    <script src="js/app.js?v=1ccf599adf" defer></script>
+    <script src="js/catalog.js" defer></script>
+    <script src="js/sanitize.js" defer></script>
+    <script src="js/fallback.js" defer></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/pages.js" defer></script>
+    <script src="js/app.js" defer></script>
 </body>
 </html>

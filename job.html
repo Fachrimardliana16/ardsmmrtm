@@ -34,11 +34,12 @@
     <meta name="geo.position" content="-7.3058;109.3654">
     <meta name="ICBM" content="-7.3058, 109.3654">
 
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
-    <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-v12.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/styles.css?v=1ccf599adf">
-    <link rel="stylesheet" href="css/pages.css?v=1ccf599adf">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pages.css">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -51,7 +52,7 @@
       "url": "https://www.ardsonmaritime.com",
       "description": "Indonesian maritime manning agency connecting STCW-verified seafarers with international shipowners. Free registration under MLC 2006.",
       "email": "ardsonmaritime@outlook.com",
-      "telephone": "+6285211254485",
+      "telephone": "+628****4485",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Purbalingga",
@@ -120,7 +121,7 @@
     <header id="site-header" class="site-header">
     <div class="container header-inner">
 
-        <a href="index.html" class="brand">
+        <a href="index.html" class="brand" aria-label="Ardson Maritime Career Center">
             <span class="brand__mark" aria-hidden="true" data-site-mark>A</span>
             <span class="brand__text">
                 <span class="brand__name" data-site-name>Ardson Maritime</span>
@@ -430,43 +431,72 @@
                     <label for="seafarer-rank">Applied rank <span class="req">*</span></label>
                     <select id="seafarer-rank" name="applied_rank" required>
                         <option value="">Select a rank</option>
-                        <option value="Master / Captain">Master / Captain</option>
-                        <option value="Chief Officer / 2nd Mate">Chief Officer / 2nd Mate</option>
-                        <option value="Chief Engineer">Chief Engineer</option>
-                        <option value="2nd Engineer / 3rd Engineer">2nd / 3rd Engineer</option>
-                        <option value="Able Seaman (AB) / Bosun">Able Seaman (AB) / Bosun</option>
-                        <option value="Oiler / Fitter">Oiler / Fitter</option>
-                        <option value="Chief Cook / Steward">Chief Cook / Steward</option>
+                        <optgroup label="Deck Department">
+                            <option value="Master / Captain">Master / Captain</option>
+                            <option value="Chief Officer">Chief Officer</option>
+                            <option value="Second Officer">Second Officer</option>
+                            <option value="Third Officer">Third Officer</option>
+                            <option value="Fourth Officer">Fourth Officer</option>
+                            <option value="Deck Cadet">Deck Cadet</option>
+                            <option value="Bosun">Bosun</option>
+                            <option value="Able Seaman (AB)">Able Seaman (AB)</option>
+                            <option value="Ordinary Seaman (OS)">Ordinary Seaman (OS)</option>
+                            <option value="Deck Rating">Deck Rating</option>
+                        </optgroup>
+                        <optgroup label="Engine Department">
+                            <option value="Chief Engineer">Chief Engineer</option>
+                            <option value="Second Engineer">Second Engineer</option>
+                            <option value="Third Engineer">Third Engineer</option>
+                            <option value="Fourth Engineer">Fourth Engineer</option>
+                            <option value="Fifth Engineer">Fifth Engineer</option>
+                            <option value="Engine Cadet">Engine Cadet</option>
+                            <option value="ETO">ETO</option>
+                            <option value="Electrician">Electrician</option>
+                            <option value="Fitter">Fitter</option>
+                            <option value="Motorman">Motorman</option>
+                            <option value="Oiler">Oiler</option>
+                            <option value="Wiper">Wiper</option>
+                            <option value="Engine Rating">Engine Rating</option>
+                        </optgroup>
                     </select>
                 </div>
             </div>
 
             <div class="field">
                 <label for="seafarer-vessel">Vessel type experience</label>
-                <select id="seafarer-vessel" name="vessel_experience">
-                    <option value="Container">Container vessel</option>
-                    <option value="Oil Tanker">Oil / chemical tanker</option>
-                    <option value="Bulk Carrier">Bulk carrier</option>
-                    <option value="LNG/LPG">LNG / LPG gas carrier</option>
-                    <option value="Offshore">Offshore (AHTS / supply / tug)</option>
-                    <option value="Cruise">Cruise / passenger vessel</option>
+<select id="seafarer-vessel" name="vessel_experience">
+                    <option value="Container Vessel">Container Vessel</option>
+                    <option value="Bulk Carrier">Bulk Carrier</option>
+                    <option value="General Cargo">General Cargo</option>
+                    <option value="Oil / Product Tanker">Oil / Product Tanker</option>
+                    <option value="Chemical Tanker">Chemical Tanker</option>
+                    <option value="LNG / LPG Carrier">LNG / LPG Carrier</option>
+                    <option value="Offshore Vessel">Offshore Vessel</option>
+                    <option value="Tugboat">Tugboat</option>
+                    <option value="Supply Vessel (PSV / AHTS)">Supply Vessel (PSV / AHTS)</option>
+                    <option value="Passenger / Cruise Ship">Passenger / Cruise Ship</option>
+                    <option value="Ferry / Ro-Ro">Ferry / Ro-Ro</option>
+                    <option value="Yacht">Yacht</option>
+                    <option value="Fishing Vessel">Fishing Vessel</option>
+                    <option value="Other Vessel">Other Vessel</option>
+                    <option value="No Experience" selected>No Experience</option>
                 </select>
             </div>
 
             <fieldset style="border:0;padding:0;margin:0">
-                <legend style="font-size:.78rem;font-weight:500;color:var(--ink-soft);margin-bottom:.45rem">Valid certifications</legend>
+                <legend style="font-size:.78rem;font-weight:500;color:var(--ink-soft);margin-bottom:.45rem">Valid documents</legend>
                 <div class="check-grid">
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="BST" checked> BST (basic safety)
+                        <input type="checkbox" name="certifications" value="Passport" checked> Passport
                     </label>
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="Passport & Seaman Book" checked> Passport &amp; seaman's book
+                        <input type="checkbox" name="certifications" value="Seaman's Book" checked> Seaman's Book
                     </label>
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="Advanced Tanker CoP"> Advanced tanker (CoP)
+                        <input type="checkbox" name="certifications" value="BST (Basic Safety Training)" checked> BST (Basic Safety Training)
                     </label>
                     <label class="check">
-                        <input type="checkbox" name="certifications" value="MCU Medical"> MCU medical (fit for sea)
+                        <input type="checkbox" name="certifications" value="Medical Certificate (Fit for Sea Service)"> Medical Certificate (Fit for Sea Service)
                     </label>
                 </div>
             </fieldset>
@@ -519,12 +549,21 @@
             <div class="form-grid form-grid--2">
                 <div class="field">
                     <label for="principal-vessel">Vessel type <span class="req">*</span></label>
-                    <select id="principal-vessel" name="vessel_type" required>
-                        <option value="Container">Container vessel</option>
-                        <option value="Tanker">Oil / chemical / gas tanker</option>
-                        <option value="Bulk">Bulk carrier</option>
-                        <option value="Offshore">Offshore supply / tug</option>
-                        <option value="Cruise">Cruise / passenger vessel</option>
+<select id="principal-vessel" name="vessel_type" required>
+                        <option value="Container Vessel">Container Vessel</option>
+                        <option value="Bulk Carrier">Bulk Carrier</option>
+                        <option value="General Cargo">General Cargo</option>
+                        <option value="Oil / Product Tanker">Oil / Product Tanker</option>
+                        <option value="Chemical Tanker">Chemical Tanker</option>
+                        <option value="LNG / LPG Carrier">LNG / LPG Carrier</option>
+                        <option value="Offshore Vessel">Offshore Vessel</option>
+                        <option value="Tugboat">Tugboat</option>
+                        <option value="Supply Vessel (PSV / AHTS)">Supply Vessel (PSV / AHTS)</option>
+                        <option value="Passenger / Cruise Ship">Passenger / Cruise Ship</option>
+                        <option value="Ferry / Ro-Ro">Ferry / Ro-Ro</option>
+                        <option value="Yacht">Yacht</option>
+                        <option value="Fishing Vessel">Fishing Vessel</option>
+                        <option value="Other Vessel">Other Vessel</option>
                     </select>
                 </div>
                 <div class="field">
@@ -535,7 +574,7 @@
 
             <div class="field">
                 <label for="principal-ranks">Required ranks and quantity <span class="req">*</span></label>
-                <textarea id="principal-ranks" name="required_ranks" rows="3" required placeholder="e.g. 1 Chief Engineer (MAN B&amp;W), 2 AB, 1 Chief Cook. Embarkation port: Singapore."></textarea>
+                <textarea id="principal-ranks" name="required_ranks" rows="3" required placeholder="e.g. 1 Chief Engineer (MAN B&amp;W), 2 Able Seaman (AB), 1 Motorman. Embarkation port: Singapore."></textarea>
             </div>
 
             <div class="form-grid form-grid--2">
@@ -555,9 +594,11 @@
 </div>
 
     <script>window.ARDSON_CONFIG = { apiBase: '/api/v1' };</script>
-    <script src="js/sanitize.js?v=1ccf599adf" defer></script>
-    <script src="js/site.js?v=1ccf599adf" defer></script>
-    <script src="js/pages.js?v=1ccf599adf" defer></script>
-    <script src="js/app.js?v=1ccf599adf" defer></script>
+    <script src="js/catalog.js" defer></script>
+    <script src="js/sanitize.js" defer></script>
+    <script src="js/fallback.js" defer></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/pages.js" defer></script>
+    <script src="js/app.js" defer></script>
 </body>
 </html>

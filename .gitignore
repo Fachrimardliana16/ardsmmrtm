@@ -6,10 +6,11 @@ node_modules/
 !.env.example
 *.log
 server/uploads/cv/
+
+# Runtime artefacts from the local preview tunnel (logs, PIDs, tunnel URL)
+tools/out/
+# API: file konfigurasi berisi kredensial DB
 api/config.php
-api/storage/*
-!api/storage/.htaccess
-*.sqlite
-*.sqlite-wal
-*.sqlite-shm
-.tmp-mysql*
+
+# CV pelamar (data pribadi) — jangan masuk repo
+api/uploads/

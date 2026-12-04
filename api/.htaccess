@@ -1,33 +1,53 @@
-# Ardson Maritime API — Apache / LiteSpeed front controller
-# Upload this folder as-is to public_html/api/
-
-Options -Indexes
-DirectoryIndex index.php
+# ---------------------------------------------------------------
+# Ardson Maritime — routing API + proteksi folder
+# Letakkan file ini di: public_html/beta/api/.htaccess
+# ---------------------------------------------------------------
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Only the front controller and the one-time installer are real entry
-    # points. Everything else (including schema.sql, data/ and src/) is
-    # routed through index.php, which answers 404 for unknown paths.
+    # Endpoint admin punya front controller sendiri
+    RewriteRule ^admin/v[0-9]+/(.*)$ admin.php [QSA,L]
+    RewriteRule ^admin/(.*)$ admin.php [QSA,L]
+
+    # Sisanya ke API publik
+    RewriteCond %{REQUEST_FILENAME} -f
     RewriteCond %{REQUEST_URI} !/index\.php$
-    RewriteCond %{REQUEST_URI} !/install\.php$
+    RewriteRule ^ - [L]
+
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
-# Never serve private files even when rewriting is unavailable.
-<IfModule mod_authz_core.c>
-    <FilesMatch "^(config\.php|config\.example\.php|schema(?:\.sqlite)?\.sql|.*\.sqlite(?:-wal|-shm)?|.*\.lock)$">
-        Require all denied
-    </FilesMatch>
-</IfModule>
-<IfModule !mod_authz_core.c>
-    <FilesMatch "^(config\.php|config\.example\.php|schema(?:\.sqlite)?\.sql|.*\.sqlite(?:-wal|-shm)?|.*\.lock)$">
-        Order allow,deny
-        Deny from all
-    </FilesMatch>
-</IfModule>
+# Jangan pernah menyajikan berkas konfigurasi, pustaka, atau SQL
+<FilesMatch "\.(php\.example|sql|sqlite|md|log|ini)$">
+    Require all denied
+</FilesMatch>
 
-# Block direct access to private folders (adjust the prefix if the API is
-# not installed at /api/).
-RedirectMatch 404 ^/api/(?:storage|data|src|routes)(?:/|$)
+<Files "config.php">
+    Require all denied
+</Files>
+
+<Files "config.example.php">
+    Require all denied
+</Files>
+
+<Files "lib.php">
+    Require all denied
+</Files>
+
+<Files "make-admin.php">
+    Require all denied
+</Files>
+
+<Files "import.php">
+    Require all denied
+</Files>
+
+<Files "diag.php">
+    Require all denied
+</Files>
+
+Options -Indexes

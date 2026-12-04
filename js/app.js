@@ -16,7 +16,7 @@
             id: 'AM-JOB-1001',
             title: 'Master / Captain',
             category: 'deck',
-            vessel_type: 'Container',
+            vessel_type: 'Container Vessel',
             vessel_name: 'Pacific Line',
             principal: 'Pacific Shipping Ltd.',
             flag_state: 'Singapore',
@@ -31,7 +31,7 @@
             id: 'AM-JOB-1002',
             title: 'Chief Engineer',
             category: 'engine',
-            vessel_type: 'Tanker',
+            vessel_type: 'Oil / Product Tanker',
             vessel_name: 'Horizon',
             principal: 'Horizon Tankers S.A.',
             flag_state: 'Greece',
@@ -46,7 +46,7 @@
             id: 'AM-JOB-1003',
             title: 'Able Seaman (AB)',
             category: 'deck',
-            vessel_type: 'Bulk',
+            vessel_type: 'Bulk Carrier',
             vessel_name: 'Global Fleet',
             principal: 'Global Maritime Fleet',
             flag_state: 'Japan',
@@ -59,14 +59,14 @@
         },
         {
             id: 'AM-JOB-1004',
-            title: 'Chief Cook',
-            category: 'hotel',
-            vessel_type: 'Cruise',
+            title: 'Fourth Officer',
+            category: 'deck',
+            vessel_type: 'Passenger / Cruise Ship',
             vessel_name: 'Royal Ocean',
             principal: 'Royal Ocean Cruises',
             flag_state: 'USA',
-            salary_min: 2400,
-            salary_max: 2800,
+            salary_min: 3400,
+            salary_max: 3800,
             salary_currency: 'USD',
             contract_duration: '5 months',
             joining_date: '2026-12-20',
@@ -74,9 +74,9 @@
         },
         {
             id: 'AM-JOB-1005',
-            title: '2nd Engineer',
+            title: 'Second Engineer',
             category: 'engine',
-            vessel_type: 'Offshore',
+            vessel_type: 'Offshore Vessel',
             vessel_name: 'Trident',
             principal: 'Trident Offshore Services',
             flag_state: 'UAE',
@@ -89,9 +89,9 @@
         },
         {
             id: 'AM-JOB-1006',
-            title: '2nd Officer',
+            title: 'Second Officer',
             category: 'deck',
-            vessel_type: 'LNG',
+            vessel_type: 'LNG / LPG Carrier',
             vessel_name: 'Trans-Global',
             principal: 'Trans-Global Shipping',
             flag_state: 'United Kingdom',
@@ -448,7 +448,18 @@
         const countEl = $('#job-count-visible');
         if (countEl) countEl.textContent = String(visibleCount);
         const emptyEl = $('#jobs-empty');
-        if (emptyEl) emptyEl.classList.toggle('is-visible', visibleCount === 0);
+        if (emptyEl) {
+            emptyEl.classList.toggle('is-visible', visibleCount === 0);
+            // Teks kosong diambil dari fallback supaya tidak berbunyi
+            // "no vacancies in this department" ketika memang belum ada lowongan.
+            const fb = (window.ARD_FALLBACK && window.ARD_FALLBACK.jobs) || {};
+            const h3 = emptyEl.querySelector('h3');
+            const pEl = emptyEl.querySelector('p');
+            if (visibleCount === 0) {
+                if (h3 && fb.empty_title) h3.textContent = fb.empty_title;
+                if (pEl && fb.empty_text) pEl.textContent = fb.empty_text;
+            }
+        }
 
         $$('#job-tabs button').forEach(btn => {
             const isActive = btn.getAttribute('data-tab') === category;
@@ -465,7 +476,9 @@
             // The API is authoritative: an empty board means every vacancy
             // was removed or closed in the admin console. Seeds are only a
             // fallback when the API cannot be reached at all.
-            state.jobs = (res && Array.isArray(res.data)) ? res.data : SEED_JOBS;
+            // API adalah sumber kebenaran: daftar kosong berarti belum ada
+            // lowongan, bukan alasan menampilkan data contoh.
+            state.jobs = (res && Array.isArray(res.data)) ? res.data : [];
         } catch (_err) {
             state.jobs = SEED_JOBS;
         } finally {

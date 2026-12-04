@@ -13,6 +13,44 @@
 (function () {
     'use strict';
 
+
+    /* ------------------------------------------------------------
+       Fallback: nilai cadangan bila data database kosong.
+       ARD_FALLBACK dimuat dari js/fallback.js.
+       ------------------------------------------------------------ */
+    const FB = window.ARD_FALLBACK || {};
+
+    /** Ambil nilai pertama yang tidak kosong. */
+    function pick(...values) {
+        for (const v of values) {
+            if (v === null || v === undefined) continue;
+            if (typeof v === 'string' && v.trim() === '') continue;
+            if (Array.isArray(v) && v.length === 0) continue;
+            return v;
+        }
+        return '';
+    }
+
+    /** Objek dengan field yang kosong diisi dari fallback. */
+    function withFallback(data, fb) {
+        if (!fb) return data || {};
+        const out = Object.assign({}, data || {});
+        Object.keys(fb).forEach((k) => {
+            const raw = data ? data[k] : undefined;
+            const v = pick(raw);
+            // Kosong = tidak ada, string kosong/spasi, atau array kosong.
+            const isEmpty = (v === '')
+                || (typeof raw === 'string' && raw.trim() === '')
+                || (Array.isArray(raw) && raw.length === 0);
+            if (isEmpty) out[k] = fb[k];
+        });
+        return out;
+    }
+
+    /** Daftar item: pakai data bila ada isinya, jika tidak pakai fallback. */
+    function listOr(items, fbItems) {
+        return (Array.isArray(items) && items.length) ? items : (fbItems || []);
+    }
     const API = (window.ARDSON_CONFIG && window.ARDSON_CONFIG.apiBase) || '/api/v1';
 
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -48,6 +86,9 @@
     /** Set text on every matching element. An empty string clears the text. */
     function setText(sel, value) {
         if (value == null) return;
+        // Jangan pernah menimpa teks dengan string kosong: lebih baik
+        // mempertahankan teks bawaan di HTML daripada membuat halaman bolong.
+        if (typeof value === 'string' && value.trim() === '') return;
         $$(sel).forEach((el) => { el.textContent = String(value); });
     }
 
@@ -60,6 +101,7 @@
     /** Scoped text setter for block headings and cards. */
     function setTextIn(root, sel, value) {
         if (value == null) return;
+        if (typeof value === 'string' && value.trim() === '') return;
         const el = root.querySelector(sel);
         if (el) el.textContent = String(value);
     }
@@ -131,7 +173,8 @@
         });
     }
 
-    function applySite(site) {
+    function applySite(siteInput) {
+        const site = withFallback(siteInput || {}, FB.site);
         if (!site) return;
 
         setText('[data-site-name]', site.name);
@@ -143,6 +186,7 @@
         if (site.name) {
             const footerName = [site.name, site.tagline].filter(Boolean).join(' ');
             setText('[data-site-footer-name]', footerName);
+            setAttr('.brand', 'aria-label', footerName);
         }
 
         if (site.description) {
@@ -264,20 +308,17 @@
         badge.hidden = !hasCopy;
     }
 
-    function applyHeroFallback(hero) {
+    function applyHeroFallback(heroInput) {
+        const hero = withFallback(heroInput || {}, FB.hero);
         const root = $('[data-hero]');
         if (!root) return;
         const img = $('[data-hero-image]', root);
-        if (img && hero.image) {
-            const src = safeUrl(hero.image, '');
+        const heroImage = pick(hero.image, FB.images && FB.images.about);
+        if (img && heroImage) {
+            const src = safeUrl(heroImage, '');
             if (src) {
-                const srcset = heroSrcset(src);
                 img.setAttribute('src', src);
-                if (srcset) {
-                    img.setAttribute('srcset', srcset);
-                    img.setAttribute('sizes', '100vw');
-                }
-                img.setAttribute('fetchpriority', 'high');
+                img.setAttribute('srcset', src);
             }
         }
         setText('[data-hero-eyebrow]', hero.eyebrow);
@@ -310,55 +351,8 @@
         }
     }
 
-    const HERO_WIDTHS = [480, 768, 1080, 1200, 1600, 2000, 2400];
-
-    /**
-     * Build a width-descriptor srcset. Unsplash honours ?w=, so mobile
-     * downloads a 480-1200px image instead of the 2400px desktop master.
-     */
-    function unsplashSrcset(src, widths, quality) {
-        try {
-            const url = new URL(src, window.location.href);
-            if (url.hostname !== 'images.unsplash.com') return '';
-            return widths.map((width) => {
-                const candidate = new URL(url.href);
-                candidate.searchParams.set('q', quality);
-                candidate.searchParams.set('w', String(width));
-                return candidate.href + ' ' + width + 'w';
-            }).join(', ');
-        } catch (_e) {
-            return '';
-        }
-    }
-
-    function heroSrcset(src) {
-        const unsplash = unsplashSrcset(src, HERO_WIDTHS, '80');
-        if (unsplash) return unsplash;
-        try {
-            const url = new URL(src, window.location.href);
-            if (/\.webp$/i.test(url.pathname) && !/-1200\.webp$/i.test(url.pathname)) {
-                return src.replace(/\.webp(\?.*)?$/i, '-1200.webp') + ' 1200w, ' + src + ' 2400w';
-            }
-        } catch (_e) {
-            // A malformed image URL falls back to src-only loading.
-        }
-        return '';
-    }
-
-    /** Non-active slides keep their URL in data attributes so they do not load early. */
-    function hydrateHeroImage(img) {
-        if (!img) return;
-        const src = img.getAttribute('data-hero-src');
-        if (!src || img.getAttribute('src')) return;
-        const srcset = img.getAttribute('data-hero-srcset');
-        if (srcset) {
-            img.setAttribute('srcset', srcset);
-            img.setAttribute('sizes', img.getAttribute('data-hero-sizes') || '100vw');
-        }
-        img.setAttribute('src', src);
-    }
-
-    function buildSlide(slide, index) {
+    /** Build one slide element. Returns a container ready to mount. */
+    function buildSlide(slide) {
         const el = document.createElement('div');
         el.className = 'hero-slide hero-slide--' + (slide.type || 'image');
         el.setAttribute('data-slide-type', slide.type || 'image');
@@ -393,21 +387,16 @@
             if (slide.image) {
                 const src = safeUrl(slide.image, '');
                 if (src) {
-                    img.setAttribute('data-hero-src', src);
-                    const srcset = heroSrcset(src);
-                    if (srcset) {
-                        img.setAttribute('data-hero-srcset', srcset);
-                        img.setAttribute('data-hero-sizes', '100vw');
-                    }
-                    if (index === 0) {
-                        hydrateHeroImage(img);
+                    img.setAttribute('src', src);
+                    if (src.includes('.webp')) {
+                        img.setAttribute('srcset', src.replace(/\.webp$/, '-1200.webp') + ' 1200w, ' + src + ' 2400w');
+                        img.setAttribute('sizes', '100vw');
                     }
                 }
             }
             img.setAttribute('alt', '');
-            img.setAttribute('loading', index === 0 ? 'eager' : 'lazy');
-            img.setAttribute('fetchpriority', index === 0 ? 'high' : 'low');
-            img.setAttribute('decoding', 'async');
+            img.setAttribute('loading', 'eager');
+            img.setAttribute('fetchpriority', 'high');
             el.appendChild(img);
         }
 
@@ -429,7 +418,7 @@
         // Wipe the static image placeholder before inserting live slides.
         bg.innerHTML = '';
 
-        slides.forEach((slide, index) => bg.appendChild(buildSlide(slide, index)));
+        slides.forEach((slide) => bg.appendChild(buildSlide(slide)));
 
         const dots = $('[data-hero-dots]', root);
         if (dots) {
@@ -523,8 +512,6 @@
             const slide = this.slides[this.current];
 
             const nodes = $$('.hero-slide', this.bg);
-            const activeNode = nodes[this.current];
-            if (activeNode) hydrateHeroImage(activeNode.querySelector('img[data-hero-src]'));
             nodes.forEach((el, i) => {
                 const on = i === this.current;
                 el.classList.toggle('is-active', on);
@@ -652,23 +639,19 @@
         }
     }
 
-    const AUDIENCE_IMG_WIDTHS = [320, 480, 600, 768, 900];
-    const AUDIENCE_IMG_SIZES = '(max-width: 600px) calc(100vw - 6.5rem), (max-width: 879px) calc(100vw - 8rem), 384px';
-
-    function audienceImage(src, alt) {
-        const safe = safeUrl(src, '');
-        if (!safe) return '';
-        const srcset = unsplashSrcset(safe, AUDIENCE_IMG_WIDTHS, '72');
-        const attrs = srcset ? ` srcset="${esc(srcset)}" sizes="${esc(AUDIENCE_IMG_SIZES)}"` : '';
-        return `<div class="audience__media"><img src="${esc(safe)}"${attrs} alt="${esc(alt || '')}" loading="lazy" decoding="async"></div>`;
-    }
-
-    function applyAudience(block) {
+    function applyAudience(blockInput) {
+        const block = withFallback(blockInput || {}, FB.audience);
+        block.items = listOr(blockInput && blockInput.items, FB.audience.items);
         applyBlockHead('audience', block);
         const root = $('[data-block="audience"]');
-        if (!root || !Array.isArray(block?.items)) return;
+        if (!root || !Array.isArray(block.items) || !block.items.length) return;
         root.innerHTML = block.items.map((item, i) => {
             const id = item.key || (i === 0 ? 'seafarers' : 'principals');
+            // Gambar: pakai isian admin, jika kosong ambil gambar cadangan.
+            const fbImg = id === 'principals'
+                ? (FB.images && FB.images.audiencePrincipals)
+                : (FB.images && FB.images.audienceSeafarers);
+            const itemImg = pick(item.image, fbImg);
             const modal = id === 'principals' ? 'principal-modal' : 'seafarer-modal';
             const bullets = (item.bullets || []).map((bullet) => {
                 const linkified = id === 'principals' && /emergency/i.test(bullet)
@@ -680,7 +663,7 @@
                 <div id="${esc(id)}" class="audience__card reveal is-visible">
                     <div>
                         <span class="audience__tag">${esc(item.tag)}</span>
-                        ${item.image ? audienceImage(item.image, item.image_alt) : ''}
+                        ${item.image ? `<div class="audience__media"><img src="${esc(safeUrl(itemImg, ''))}" alt="" loading="lazy"></div>` : ''}
                         <h3>${esc(item.title)}</h3>
                         <p>${esc(item.text)}</p>
                         <ul class="feature-list">${bullets}</ul>
@@ -693,10 +676,12 @@
         }).join('');
     }
 
-    function applyTrust(block) {
+    function applyTrust(blockInput) {
+        const block = withFallback(blockInput || {}, FB.trust);
+        block.items = listOr(blockInput && blockInput.items, FB.trust.items);
         applyBlockHead('trust', block);
         const root = $('[data-block="trust"]');
-        if (!root || !Array.isArray(block?.items)) return;
+        if (!root || !Array.isArray(block.items) || !block.items.length) return;
         root.innerHTML = block.items.map((item, i) => `
             <div class="trust-tile">
                 <span class="trust-tile__icon" aria-hidden="true">${TRUST_ICONS[i % TRUST_ICONS.length]}</span>
@@ -705,10 +690,12 @@
             </div>`).join('');
     }
 
-    function applyTraining(block) {
+    function applyTraining(blockInput) {
+        const block = withFallback(blockInput || {}, FB.training);
+        block.items = listOr(blockInput && blockInput.items, FB.training.items);
         applyBlockHead('training', block);
         const root = $('[data-block="training"]');
-        if (!root || !Array.isArray(block?.items)) return;
+        if (!root || !Array.isArray(block.items) || !block.items.length) return;
         root.innerHTML = block.items.map((item) => `
             <div class="training-item reveal is-visible">
                 <div>
@@ -720,10 +707,12 @@
             </div>`).join('');
     }
 
-    function applyFaq(block) {
+    function applyFaq(blockInput) {
+        const block = withFallback(blockInput || {}, FB.faq);
+        block.items = listOr(blockInput && blockInput.items, FB.faq.items);
         applyBlockHead('faq', block);
         const root = $('[data-block="faq"]');
-        if (!root || !Array.isArray(block?.items)) return;
+        if (!root || !Array.isArray(block.items) || !block.items.length) return;
         root.innerHTML = block.items.map((item) => `
             <div class="feat-card reveal is-visible">
                 <h3>${esc(item.title)}</h3>
@@ -731,10 +720,13 @@
             </div>`).join('');
     }
 
-    function applySteps(key, block, variant) {
+    function applySteps(key, blockInput, variant) {
+        const fbSteps = FB[key] || {};
+        const block = withFallback(blockInput || {}, fbSteps);
+        block.items = listOr(blockInput && blockInput.items, fbSteps.items);
         applyBlockHead(key, block);
         const root = $('[data-block="' + key + '"]');
-        if (!root || !Array.isArray(block?.items)) return;
+        if (!root || !Array.isArray(block.items) || !block.items.length) return;
         if (variant === 'emergency') {
             root.innerHTML = block.items.map((item, i) => `
                 <div class="feat-card reveal is-visible">
@@ -749,6 +741,47 @@
                 <h3>${esc(item.title)}</h3>
                 <p>${esc(item.text)}</p>
             </div>`).join('');
+    }
+
+    /* About section: teks + fakta dari settings.site, fallback "To be confirmed" */
+    function applyAbout(siteInput, blocksInput) {
+        const fb = FB.about || {};
+        const s2 = siteInput || {};
+        const aboutBlock = (blocksInput && blocksInput.about) || {};
+        const fbTitle = pick(aboutBlock.title, fb.title);
+        const setText = (sel, val) => {
+            const el = $(sel);
+            if (el && val) el.textContent = val;
+        };
+        setText('[data-about-eyebrow]', pick(aboutBlock.eyebrow, fb.eyebrow));
+        setText('[data-about-title]', fbTitle);
+        setText('[data-about-lede]', pick(aboutBlock.lede, fb.lede));
+
+        const items = $$('.about-facts li');
+        const facts = [
+            { key: 'Head office', val: pick(s2.address, (fb.facts && fb.facts[0] && fb.facts[0].val)) },
+            { key: 'Working hours', val: pick(s2.hours, (fb.facts && fb.facts[1] && fb.facts[1].val)) },
+            { key: 'Email', val: pick(s2.email, (fb.facts && fb.facts[2] && fb.facts[2].val)) },
+            { key: 'Phone / WhatsApp', val: pick(s2.phone, (fb.facts && fb.facts[3] && fb.facts[3].val)) }
+        ];
+        items.forEach((li, i) => {
+            const v = li.querySelector('.about-facts__val');
+            if (v && facts[i]) v.textContent = facts[i].val || FB.tbc;
+        });
+    }
+
+    /* Heading section yang bisa diubah admin */
+    function applySectionHeads(blocks, site) {
+        const j = (blocks && blocks.jobs) || {};
+        const i = (blocks && blocks.insights) || {};
+        const setText = (sel, val) => {
+            const el = $(sel);
+            if (el && val) el.textContent = val;
+        };
+        setText('[data-jobs-eyebrow]', pick(j.eyebrow, (FB.jobs && FB.jobs.eyebrow)));
+        setText('[data-jobs-title]', pick(j.title, (FB.jobs && FB.jobs.title)));
+        setText('[data-insights-eyebrow]', pick(i.eyebrow, (FB.insights && FB.insights.eyebrow)));
+        setText('[data-insights-title]', pick(i.title, (FB.insights && FB.insights.title)));
     }
 
     function applyBlocks(blocks) {
@@ -825,9 +858,14 @@
             applyHelp(data.help);
             applyHero(data.hero);
             applyBlocks(data.blocks);
+            applyAbout(data.site, data.blocks);
             applyPageContent(data.pages);
         } catch (_err) {
-            /* Static defaults remain in place. */
+            /* API tidak terjangkau: pakai fallback agar halaman tetap terbaca. */
+            applySite(null);
+            applyHero(null);
+            applyBlocks(null);
+            applyAbout(null, null);
         }
     }
 
